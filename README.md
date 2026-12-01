@@ -7,6 +7,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 ## Features
 
 - Log a session with a short description, topic, minutes, date, repository, and learning note.
+- Edit a saved session without creating a duplicate entry.
 - See total focus time, active days, a current practice streak, and a seven-day activity chart.
 - Search entries and filter them by topic.
 - Keep entries between visits with browser local storage.

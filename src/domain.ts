@@ -83,6 +83,11 @@ export function filterSessions(
     .sort((first, second) => second.date.localeCompare(first.date))
 }
 
+export function upsertSession(sessions: CodingSession[], next: CodingSession): CodingSession[] {
+  if (!sessions.some((session) => session.id === next.id)) return [next, ...sessions]
+  return sessions.map((session) => session.id === next.id ? next : session)
+}
+
 function utcDayNumber(dateKey: string): number {
   const [year, month, day] = dateKey.split('-').map(Number)
   return Date.UTC(year, month - 1, day) / 86_400_000

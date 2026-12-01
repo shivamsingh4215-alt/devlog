@@ -19,7 +19,7 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 
 ### Week 1 — reliable entries
 
-- [ ] Add an edit flow for an existing session, with the same validation as new entries.
+- [x] Add an edit flow for an existing session, with the same validation as new entries.
 - [ ] Add a clear success message after saving or updating a session.
 - [ ] Add a confirmation-free undo action for accidental deletion, with keyboard support.
 - [ ] Export the journal as a JSON backup and test empty and populated exports.

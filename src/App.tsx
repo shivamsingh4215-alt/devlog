@@ -6,6 +6,7 @@ import {
   parseStoredSessions,
   filterSessions,
   topics,
+  upsertSession,
   type CodingSession,
   type Topic,
   validateSession,
@@ -38,6 +39,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
   const today = localDateKey()
 
   function saveSessions(next: CodingSession[]) {
@@ -66,16 +68,38 @@ function App() {
 
     const session: CodingSession = {
       ...draft,
-      id: crypto.randomUUID(),
+      id: editingId ?? crypto.randomUUID(),
       title: draft.title.trim(),
       notes: draft.notes.trim(),
       repository: draft.repository.trim(),
     }
-    saveSessions([session, ...sessions])
+    saveSessions(upsertSession(sessions, session))
+    setEditingId(null)
     setDraft(emptyDraft())
   }
 
+  function editSession(session: CodingSession) {
+    setEditingId(session.id)
+    setDraft({
+      title: session.title,
+      topic: session.topic,
+      minutes: session.minutes,
+      date: session.date,
+      notes: session.notes,
+      repository: session.repository,
+    })
+    setFormError('')
+    document.getElementById('entry-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setDraft(emptyDraft())
+    setFormError('')
+  }
+
   function removeSession(id: string) {
+    if (editingId === id) cancelEdit()
     saveSessions(sessions.filter((session) => session.id !== id))
   }
 
@@ -146,7 +170,7 @@ function App() {
 
         <section className="entry-panel panel" aria-labelledby="entry-title">
           <div className="panel-heading compact-heading">
-            <div><p className="eyebrow">MAKE IT COUNT</p><h2 id="entry-title">Log a session</h2></div>
+            <div><p className="eyebrow">MAKE IT COUNT</p><h2 id="entry-title">{editingId ? 'Edit session' : 'Log a session'}</h2></div>
             <span className="plus-mark">+</span>
           </div>
           <form onSubmit={handleSubmit} noValidate>
@@ -177,7 +201,10 @@ function App() {
             <label className="field-label" htmlFor="session-notes">One thing you learned <span>(optional)</span></label>
             <textarea id="session-notes" className="input notes-input" value={draft.notes} maxLength={500} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="A small note helps future you." rows={2} />
             {formError && <p className="form-error" role="alert">{formError}</p>}
-            <button className="submit-button" type="submit">Save session <span>↗</span></button>
+            <div className="form-actions">
+              <button className="submit-button" type="submit">{editingId ? 'Save changes' : 'Save session'} <span>↗</span></button>
+              {editingId && <button className="cancel-button" type="button" onClick={cancelEdit}>Cancel</button>}
+            </div>
           </form>
         </section>
       </section>
@@ -202,7 +229,10 @@ function App() {
                   <div className="session-meta">{session.repository && <span>⌘ {session.repository}</span>}<span>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${session.date}T12:00:00`))}</span></div>
                 </div>
                 <strong className="session-minutes">{session.minutes}<span> min</span></strong>
-                <button className="delete-button" type="button" aria-label={`Delete ${session.title}`} onClick={() => removeSession(session.id)}>×</button>
+                <div className="session-actions">
+                  <button className="edit-button" type="button" aria-label={`Edit ${session.title}`} onClick={() => editSession(session)}>Edit</button>
+                  <button className="delete-button" type="button" aria-label={`Delete ${session.title}`} onClick={() => removeSession(session.id)}>×</button>
+                </div>
               </li>
             ))}
           </ul>

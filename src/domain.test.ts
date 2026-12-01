@@ -5,6 +5,7 @@ import {
   getSummaryStats,
   localDateKey,
   parseStoredSessions,
+  upsertSession,
   validateSession,
   type CodingSession,
 } from './domain'
@@ -77,6 +78,21 @@ describe('session storage and filtering', () => {
 
   it('formats the local calendar day instead of shifting to UTC', () => {
     expect(localDateKey(new Date(2026, 11, 1, 0, 15))).toBe('2026-12-01')
+  })
+
+  it('updates an existing session in place without creating a duplicate', () => {
+    const original = session({ id: 'original', title: 'Read about arrays' })
+    const other = session({ id: 'other', title: 'Fix a CSS layout', date: '2026-11-30' })
+    const updated = { ...original, title: 'Solve a sliding window problem', minutes: 60 }
+
+    expect(upsertSession([original, other], updated)).toEqual([updated, other])
+  })
+
+  it('adds a new session at the beginning of the log', () => {
+    const previous = session({ id: 'previous', title: 'Read about arrays' })
+    const added = session({ id: 'added', title: 'Practise binary search' })
+
+    expect(upsertSession([previous], added)).toEqual([added, previous])
   })
 })
 
