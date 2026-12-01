@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import {
+  filterSessions,
+  getCurrentStreak,
+  getSummaryStats,
+  localDateKey,
+  parseStoredSessions,
+  validateSession,
+  type CodingSession,
+} from './domain'
+
+const today = '2026-12-01'
+const session = (overrides: Partial<CodingSession> = {}): CodingSession => ({
+  id: 'session-1',
+  title: 'Build a responsive header',
+  topic: 'Frontend',
+  minutes: 45,
+  date: today,
+  notes: 'Practised flexbox and spacing.',
+  repository: 'shivam/site',
+  ...overrides,
+})
+
+describe('session validation', () => {
+  it('accepts a complete session with optional notes omitted', () => {
+    expect(validateSession({ ...session(), notes: '', repository: '' }, today)).toBe('')
+  })
+
+  it('rejects impossible dates, future dates, and invalid durations', () => {
+    expect(validateSession({ ...session(), date: '2025-02-29' }, today)).toMatch(/valid session date/)
+    expect(validateSession({ ...session(), date: '2026-12-02' }, today)).toMatch(/future/)
+    expect(validateSession({ ...session(), minutes: 1.5 }, today)).toMatch(/whole number/)
+  })
+})
+
+describe('session summaries', () => {
+  it('counts consecutive active days across a month boundary', () => {
+    const sessions = [
+      session({ date: '2026-11-30' }),
+      session({ id: 'two', date: '2026-11-29' }),
+      session({ id: 'three', date: '2026-11-28' }),
+    ]
+    expect(getCurrentStreak(sessions, today)).toBe(3)
+  })
+
+  it('allows a streak to continue until the end of the current day', () => {
+    expect(getCurrentStreak([session({ date: '2026-11-30' })], today)).toBe(1)
+    expect(getCurrentStreak([session({ date: '2026-11-29' })], today)).toBe(0)
+  })
+
+  it('builds a seven-day chart and separates today from weekly totals', () => {
+    const stats = getSummaryStats([
+      session({ minutes: 30, date: '2026-11-30' }),
+      session({ id: 'today-2', minutes: 25, date: today }),
+    ], today)
+    expect(stats.week).toHaveLength(7)
+    expect(stats.totalMinutes).toBe(55)
+    expect(stats.todayMinutes).toBe(25)
+    expect(stats.weekMinutes).toBe(55)
+    expect(stats.activeDays).toBe(2)
+  })
+})
+
+describe('session storage and filtering', () => {
+  it('ignores malformed or future records when restoring saved sessions', () => {
+    expect(parseStoredSessions([session(), { id: 'broken' }, session({ id: 'later', date: '2099-01-01' })])).toEqual([session()])
+    expect(parseStoredSessions({ nope: true })).toEqual([])
+  })
+
+  it('searches notes and repository names, filters by topic, and sorts newest first', () => {
+    const older = session({ id: 'old', title: 'Array practice', topic: 'Algorithms', date: '2026-11-20', notes: 'Two pointers' })
+    const newer = session({ id: 'new', title: 'Polish the header', date: today })
+    expect(filterSessions([older, newer], 'two pointers', 'All').map((item) => item.id)).toEqual(['old'])
+    expect(filterSessions([older, newer], '', 'Frontend').map((item) => item.id)).toEqual(['new'])
+    expect(filterSessions([older, newer], '', 'All').map((item) => item.id)).toEqual(['new', 'old'])
+  })
+
+  it('formats the local calendar day instead of shifting to UTC', () => {
+    expect(localDateKey(new Date(2026, 11, 1, 0, 15))).toBe('2026-12-01')
+  })
+})
+

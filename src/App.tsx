@@ -1,0 +1,220 @@
+import { useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import {
+  getSummaryStats,
+  localDateKey,
+  parseStoredSessions,
+  filterSessions,
+  topics,
+  type CodingSession,
+  type Topic,
+  validateSession,
+} from './domain'
+import './App.css'
+
+const STORAGE_KEY = 'devlog.sessions.v1'
+
+const emptyDraft = (): Omit<CodingSession, 'id'> => ({
+  title: '',
+  topic: 'Frontend',
+  minutes: 30,
+  date: localDateKey(),
+  notes: '',
+  repository: '',
+})
+
+function readSessions(): CodingSession[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    return raw ? parseStoredSessions(JSON.parse(raw)) : []
+  } catch {
+    return []
+  }
+}
+
+function App() {
+  const [sessions, setSessions] = useState<CodingSession[]>(readSessions)
+  const [draft, setDraft] = useState(emptyDraft)
+  const [query, setQuery] = useState('')
+  const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
+  const [formError, setFormError] = useState('')
+  const today = localDateKey()
+
+  function saveSessions(next: CodingSession[]) {
+    setSessions(next)
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      setFormError('')
+    } catch {
+      setFormError('Your browser could not save this entry. Check available storage and try again.')
+    }
+  }
+
+  const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
+  const visibleSessions = useMemo(
+    () => filterSessions(sessions, query, topicFilter),
+    [sessions, query, topicFilter],
+  )
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const error = validateSession(draft)
+    if (error) {
+      setFormError(error)
+      return
+    }
+
+    const session: CodingSession = {
+      ...draft,
+      id: crypto.randomUUID(),
+      title: draft.title.trim(),
+      notes: draft.notes.trim(),
+      repository: draft.repository.trim(),
+    }
+    saveSessions([session, ...sessions])
+    setDraft(emptyDraft())
+  }
+
+  function removeSession(id: string) {
+    saveSessions(sessions.filter((session) => session.id !== id))
+  }
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <a className="brand" href="#home" aria-label="Devlog home">
+          <span className="brand-mark">&lt;/&gt;</span>
+          <span>devlog<span className="brand-dot">.</span></span>
+        </a>
+        <div className="topbar-note"><span className="status-dot" /> Your work, one day at a time</div>
+        <span className="date-pill">{new Intl.DateTimeFormat('en', { dateStyle: 'full' }).format(new Date(`${today}T12:00:00`))}</span>
+      </header>
+
+      <section className="intro" id="home">
+        <div className="intro-copy">
+          <p className="eyebrow">A better kind of streak</p>
+          <h1>Small steps.<br /><span>Real progress.</span></h1>
+          <p className="intro-text">Keep a clear record of what you build and learn. Every entry is yours, saved privately in this browser.</p>
+        </div>
+        <div className="intro-aside" aria-label="Today's coding summary">
+          <span className="aside-label">TODAY</span>
+          <strong>{stats.todayMinutes}<span> min</span></strong>
+          <span className="aside-foot">{stats.todaySessions === 1 ? '1 session logged' : `${stats.todaySessions} sessions logged`}</span>
+          <span className="aside-orbit orbit-one" /><span className="aside-orbit orbit-two" />
+        </div>
+      </section>
+
+      <section className="stats-grid" aria-label="Coding statistics">
+        <article className="stat-card stat-featured">
+          <span className="stat-icon icon-lime">↗</span>
+          <span className="stat-label">CURRENT STREAK</span>
+          <strong>{stats.streak}<small> days</small></strong>
+          <span className="stat-hint">{stats.streak ? 'Keep showing up.' : 'Your next session starts it.'}</span>
+        </article>
+        <article className="stat-card">
+          <span className="stat-icon icon-purple">◷</span>
+          <span className="stat-label">TOTAL FOCUS TIME</span>
+          <strong>{stats.totalHours}<small>h</small> {stats.remainingMinutes}<small>m</small></strong>
+          <span className="stat-hint">Across {stats.totalSessions} {stats.totalSessions === 1 ? 'session' : 'sessions'}</span>
+        </article>
+        <article className="stat-card">
+          <span className="stat-icon icon-coral">✳</span>
+          <span className="stat-label">ACTIVE DAYS</span>
+          <strong>{stats.activeDays}<small> days</small></strong>
+          <span className="stat-hint">{stats.totalSessions ? 'Your practice is adding up.' : 'Log a session to get started.'}</span>
+        </article>
+      </section>
+
+      <section className="workspace-grid">
+        <div className="activity-panel panel">
+          <div className="panel-heading">
+            <div><p className="eyebrow">THE LAST SEVEN DAYS</p><h2>Your activity</h2></div>
+            <span className="legend"><i /> Minutes coded</span>
+          </div>
+          <div className="chart" role="img" aria-label="Coding minutes for the last seven days">
+            {stats.week.map((day) => (
+              <div className="chart-column" key={day.date}>
+                <div className="bar-track" title={`${day.minutes} minutes`}>
+                  <div className={`bar ${day.date === today ? 'bar-today' : ''}`} style={{ height: `${day.height}%` }} />
+                </div>
+                <span className={day.date === today ? 'day-label day-today' : 'day-label'}>{day.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="chart-footer"><span>Consistency beats intensity.</span><span>{stats.weekMinutes} min this week</span></div>
+        </div>
+
+        <section className="entry-panel panel" aria-labelledby="entry-title">
+          <div className="panel-heading compact-heading">
+            <div><p className="eyebrow">MAKE IT COUNT</p><h2 id="entry-title">Log a session</h2></div>
+            <span className="plus-mark">+</span>
+          </div>
+          <form onSubmit={handleSubmit} noValidate>
+            <label className="field-label" htmlFor="session-title">What did you work on?</label>
+            <input id="session-title" className="input" value={draft.title} maxLength={100} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. Built a responsive nav" />
+            <div className="form-row">
+              <div>
+                <label className="field-label" htmlFor="session-topic">Topic</label>
+                <select id="session-topic" className="input" value={draft.topic} onChange={(event) => setDraft({ ...draft, topic: event.target.value as Topic })}>
+                  {topics.map((topic) => <option key={topic}>{topic}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="field-label" htmlFor="session-minutes">Minutes</label>
+                <input id="session-minutes" className="input" type="number" min={1} max={1440} value={draft.minutes} onChange={(event) => setDraft({ ...draft, minutes: Number(event.target.value) })} />
+              </div>
+            </div>
+            <div className="form-row">
+              <div>
+                <label className="field-label" htmlFor="session-date">Date</label>
+                <input id="session-date" className="input" type="date" value={draft.date} max={today} onChange={(event) => setDraft({ ...draft, date: event.target.value })} />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="session-repo">Repository <span>(optional)</span></label>
+                <input id="session-repo" className="input" value={draft.repository} maxLength={80} onChange={(event) => setDraft({ ...draft, repository: event.target.value })} placeholder="owner/project" />
+              </div>
+            </div>
+            <label className="field-label" htmlFor="session-notes">One thing you learned <span>(optional)</span></label>
+            <textarea id="session-notes" className="input notes-input" value={draft.notes} maxLength={500} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="A small note helps future you." rows={2} />
+            {formError && <p className="form-error" role="alert">{formError}</p>}
+            <button className="submit-button" type="submit">Save session <span>↗</span></button>
+          </form>
+        </section>
+      </section>
+
+      <section className="sessions-section" aria-labelledby="sessions-title">
+        <div className="sessions-heading">
+          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2></div>
+          <div className="filters">
+            <label className="search-wrap"><span aria-hidden="true">⌕</span><input aria-label="Search sessions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" /></label>
+            <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
+              <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
+            </select>
+          </div>
+        </div>
+        {visibleSessions.length ? (
+          <ul className="session-list">
+            {visibleSessions.map((session) => (
+              <li className="session-item" key={session.id}>
+                <span className={`topic-mark topic-${session.topic.toLowerCase().replaceAll(' ', '-')}`} />
+                <div className="session-main"><div className="session-title-row"><h3>{session.title}</h3><span className="session-topic">{session.topic}</span></div>
+                  {session.notes && <p className="session-notes">{session.notes}</p>}
+                  <div className="session-meta">{session.repository && <span>⌘ {session.repository}</span>}<span>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${session.date}T12:00:00`))}</span></div>
+                </div>
+                <strong className="session-minutes">{session.minutes}<span> min</span></strong>
+                <button className="delete-button" type="button" aria-label={`Delete ${session.title}`} onClick={() => removeSession(session.id)}>×</button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="empty-state"><span className="empty-icon">✳</span><h3>{sessions.length ? 'No sessions match those filters.' : 'Your log starts with one small step.'}</h3><p>{sessions.length ? 'Try a different search or topic.' : 'Add what you worked on today. There is no perfect streak to maintain.'}</p></div>
+        )}
+      </section>
+
+      <footer className="footer"><span>devlog<span className="brand-dot">.</span></span><span>Built for steady, honest progress.</span><span>Your data stays in this browser.</span></footer>
+    </main>
+  )
+}
+
+export default App
+

@@ -1,0 +1,156 @@
+export const topics = ['Frontend', 'Backend', 'Algorithms', 'DevOps', 'Learning'] as const
+export type Topic = (typeof topics)[number]
+
+export type CodingSession = {
+  id: string
+  title: string
+  topic: Topic
+  minutes: number
+  date: string
+  notes: string
+  repository: string
+}
+
+export type SessionDraft = Omit<CodingSession, 'id'>
+
+const topicSet = new Set<string>(topics)
+
+export function localDateKey(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function isValidDateKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}
+
+export function validateSession(draft: SessionDraft, today = localDateKey()): string {
+  const title = draft.title.trim()
+  if (title.length < 2) return 'Add a short description of what you worked on.'
+  if (title.length > 100) return 'Keep the session title under 100 characters.'
+  if (!topicSet.has(draft.topic)) return 'Choose a valid topic.'
+  if (!Number.isInteger(draft.minutes) || draft.minutes < 1 || draft.minutes > 1440) {
+    return 'Minutes must be a whole number between 1 and 1,440.'
+  }
+  if (!isValidDateKey(draft.date)) return 'Choose a valid session date.'
+  if (draft.date > today) return 'A session date cannot be in the future.'
+  if (draft.notes.length > 500) return 'Keep your note under 500 characters.'
+  if (draft.repository.length > 80) return 'Keep the repository name under 80 characters.'
+  return ''
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function parseStoredSessions(value: unknown): CodingSession[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is CodingSession => {
+    if (!isRecord(item)) return false
+    const candidate: SessionDraft = {
+      title: typeof item.title === 'string' ? item.title : '',
+      topic: item.topic as Topic,
+      minutes: typeof item.minutes === 'number' ? item.minutes : 0,
+      date: typeof item.date === 'string' ? item.date : '',
+      notes: typeof item.notes === 'string' ? item.notes : '',
+      repository: typeof item.repository === 'string' ? item.repository : '',
+    }
+    return typeof item.id === 'string' && item.id.length > 0 && validateSession(candidate) === ''
+  }) as CodingSession[]
+}
+
+export function filterSessions(
+  sessions: CodingSession[],
+  query: string,
+  topic: Topic | 'All',
+): CodingSession[] {
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+  return sessions
+    .filter((session) => topic === 'All' || session.topic === topic)
+    .filter((session) => {
+      if (!normalizedQuery) return true
+      return [session.title, session.topic, session.notes, session.repository]
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(normalizedQuery)
+    })
+    .slice()
+    .sort((first, second) => second.date.localeCompare(first.date))
+}
+
+function utcDayNumber(dateKey: string): number {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  return Date.UTC(year, month - 1, day) / 86_400_000
+}
+
+export function getCurrentStreak(sessions: CodingSession[], today = localDateKey()): number {
+  const activeDays = new Set(sessions.map((session) => session.date).filter(isValidDateKey))
+  let cursor = utcDayNumber(today)
+  if (!activeDays.has(today)) {
+    const yesterday = new Date((cursor - 1) * 86_400_000).toISOString().slice(0, 10)
+    if (!activeDays.has(yesterday)) return 0
+    cursor -= 1
+  }
+
+  let streak = 0
+  while (activeDays.has(new Date(cursor * 86_400_000).toISOString().slice(0, 10))) {
+    streak += 1
+    cursor -= 1
+  }
+  return streak
+}
+
+export type SummaryStats = {
+  totalSessions: number
+  totalMinutes: number
+  totalHours: number
+  remainingMinutes: number
+  todaySessions: number
+  todayMinutes: number
+  activeDays: number
+  streak: number
+  weekMinutes: number
+  week: Array<{ date: string; label: string; minutes: number; height: number }>
+}
+
+export function getSummaryStats(sessions: CodingSession[], today = localDateKey()): SummaryStats {
+  const totalsByDay = new Map<string, number>()
+  for (const session of sessions) {
+    totalsByDay.set(session.date, (totalsByDay.get(session.date) ?? 0) + session.minutes)
+  }
+
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const dayNumber = utcDayNumber(today) - (6 - index)
+    const date = new Date(dayNumber * 86_400_000)
+    const key = date.toISOString().slice(0, 10)
+    return {
+      date: key,
+      label: new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(date),
+      minutes: totalsByDay.get(key) ?? 0,
+      height: 0,
+    }
+  })
+  const maxMinutes = Math.max(1, ...week.map((day) => day.minutes))
+  for (const day of week) day.height = day.minutes ? Math.max(12, Math.round((day.minutes / maxMinutes) * 100)) : 4
+
+  const totalMinutes = sessions.reduce((total, session) => total + session.minutes, 0)
+  const todaySessions = sessions.filter((session) => session.date === today)
+  return {
+    totalSessions: sessions.length,
+    totalMinutes,
+    totalHours: Math.floor(totalMinutes / 60),
+    remainingMinutes: totalMinutes % 60,
+    todaySessions: todaySessions.length,
+    todayMinutes: todaySessions.reduce((total, session) => total + session.minutes, 0),
+    activeDays: new Set(sessions.map((session) => session.date).filter(isValidDateKey)).size,
+    streak: getCurrentStreak(sessions, today),
+    weekMinutes: week.reduce((total, day) => total + day.minutes, 0),
+    week,
+  }
+}
+
