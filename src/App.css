@@ -60,6 +60,7 @@
 .form-row > div { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .notes-input { min-height: 52px; resize: vertical; }
 .form-error { margin: 2px 0; color: #ffad97; font-size: 10px; }
+.form-success { margin: 2px 0; color: #c7ef60; font-size: 10px; }
 .form-actions { display: flex; align-items: center; gap: 9px; }
 .submit-button { min-height: 37px; margin-top: 4px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 6px; background: #c7ef60; color: #16190f; font-size: 11px; font-weight: 700; transition: background .2s, transform .2s; }
 .form-actions .submit-button { flex: 1; }

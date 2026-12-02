@@ -88,6 +88,10 @@ export function upsertSession(sessions: CodingSession[], next: CodingSession): C
   return sessions.map((session) => session.id === next.id ? next : session)
 }
 
+export function getSessionSaveMessage(mode: 'create' | 'edit'): string {
+  return mode === 'edit' ? 'Session updated.' : 'Session saved.'
+}
+
 function utcDayNumber(dateKey: string): number {
   const [year, month, day] = dateKey.split('-').map(Number)
   return Date.UTC(year, month - 1, day) / 86_400_000

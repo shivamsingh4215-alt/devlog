@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
+  getSessionSaveMessage,
   getCurrentStreak,
   getSummaryStats,
   localDateKey,
@@ -63,6 +64,11 @@ describe('session summaries', () => {
 })
 
 describe('session storage and filtering', () => {
+  it('returns a clear confirmation for new and edited sessions', () => {
+    expect(getSessionSaveMessage('create')).toBe('Session saved.')
+    expect(getSessionSaveMessage('edit')).toBe('Session updated.')
+  })
+
   it('ignores malformed or future records when restoring saved sessions', () => {
     expect(parseStoredSessions([session(), { id: 'broken' }, session({ id: 'later', date: '2099-01-01' })])).toEqual([session()])
     expect(parseStoredSessions({ nope: true })).toEqual([])

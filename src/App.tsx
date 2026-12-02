@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
+  getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
   filterSessions,
@@ -39,16 +40,19 @@ function App() {
   const [query, setQuery] = useState('')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
+  const [formSuccess, setFormSuccess] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const today = localDateKey()
 
-  function saveSessions(next: CodingSession[]) {
+  function saveSessions(next: CodingSession[]): boolean {
     setSessions(next)
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       setFormError('')
+      return true
     } catch {
       setFormError('Your browser could not save this entry. Check available storage and try again.')
+      return false
     }
   }
 
@@ -62,10 +66,12 @@ function App() {
     event.preventDefault()
     const error = validateSession(draft)
     if (error) {
+      setFormSuccess('')
       setFormError(error)
       return
     }
 
+    const mode = editingId ? 'edit' : 'create'
     const session: CodingSession = {
       ...draft,
       id: editingId ?? crypto.randomUUID(),
@@ -73,9 +79,10 @@ function App() {
       notes: draft.notes.trim(),
       repository: draft.repository.trim(),
     }
-    saveSessions(upsertSession(sessions, session))
+    const saved = saveSessions(upsertSession(sessions, session))
     setEditingId(null)
     setDraft(emptyDraft())
+    setFormSuccess(saved ? getSessionSaveMessage(mode) : '')
   }
 
   function editSession(session: CodingSession) {
@@ -89,6 +96,7 @@ function App() {
       repository: session.repository,
     })
     setFormError('')
+    setFormSuccess('')
     document.getElementById('entry-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
@@ -96,11 +104,13 @@ function App() {
     setEditingId(null)
     setDraft(emptyDraft())
     setFormError('')
+    setFormSuccess('')
   }
 
   function removeSession(id: string) {
     if (editingId === id) cancelEdit()
     saveSessions(sessions.filter((session) => session.id !== id))
+    setFormSuccess('')
   }
 
   return (
@@ -201,6 +211,7 @@ function App() {
             <label className="field-label" htmlFor="session-notes">One thing you learned <span>(optional)</span></label>
             <textarea id="session-notes" className="input notes-input" value={draft.notes} maxLength={500} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="A small note helps future you." rows={2} />
             {formError && <p className="form-error" role="alert">{formError}</p>}
+            {formSuccess && <p className="form-success" role="status" aria-live="polite">{formSuccess}</p>}
             <div className="form-actions">
               <button className="submit-button" type="submit">{editingId ? 'Save changes' : 'Save session'} <span>↗</span></button>
               {editingId && <button className="cancel-button" type="button" onClick={cancelEdit}>Cancel</button>}
