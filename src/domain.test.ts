@@ -6,6 +6,7 @@ import {
   getSummaryStats,
   localDateKey,
   parseStoredSessions,
+  restoreSession,
   upsertSession,
   validateSession,
   type CodingSession,
@@ -100,5 +101,13 @@ describe('session storage and filtering', () => {
 
     expect(upsertSession([previous], added)).toEqual([added, previous])
   })
-})
 
+  it('restores a deleted session at its original position and avoids duplicates', () => {
+    const first = session({ id: 'first' })
+    const removed = session({ id: 'removed' })
+    const last = session({ id: 'last' })
+
+    expect(restoreSession([first, last], removed, 1)).toEqual([first, removed, last])
+    expect(restoreSession([first, removed, last], removed, 1)).toEqual([first, removed, last])
+  })
+})

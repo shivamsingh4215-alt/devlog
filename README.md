@@ -8,6 +8,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 
 - Log a session with a short description, topic, minutes, date, repository, and learning note.
 - Edit a saved session without creating a duplicate entry.
+- Undo an accidental deletion with the Undo button or Ctrl/⌘+Z.
 - See total focus time, active days, a current practice streak, and a seven-day activity chart.
 - Search entries and filter them by topic.
 - Keep entries between visits with browser local storage.
@@ -46,4 +47,3 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for the daily practice routine and the firs
 ## Tech
 
 React, TypeScript, Vite, Vitest, and CSS. No backend or third-party UI framework is required.
-

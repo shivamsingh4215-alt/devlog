@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
@@ -6,6 +6,7 @@ import {
   localDateKey,
   parseStoredSessions,
   filterSessions,
+  restoreSession,
   topics,
   upsertSession,
   type CodingSession,
@@ -15,6 +16,8 @@ import {
 import './App.css'
 
 const STORAGE_KEY = 'devlog.sessions.v1'
+
+type DeletedSession = { session: CodingSession; index: number }
 
 const emptyDraft = (): Omit<CodingSession, 'id'> => ({
   title: '',
@@ -42,19 +45,21 @@ function App() {
   const [formError, setFormError] = useState('')
   const [formSuccess, setFormSuccess] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [deletedSession, setDeletedSession] = useState<DeletedSession | null>(null)
+  const [deleteMessage, setDeleteMessage] = useState('')
   const today = localDateKey()
 
-  function saveSessions(next: CodingSession[]): boolean {
-    setSessions(next)
+  const saveSessions = useCallback((next: CodingSession[]): boolean => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      setSessions(next)
       setFormError('')
       return true
     } catch {
       setFormError('Your browser could not save this entry. Check available storage and try again.')
       return false
     }
-  }
+  }, [])
 
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const visibleSessions = useMemo(
@@ -108,10 +113,44 @@ function App() {
   }
 
   function removeSession(id: string) {
+    const index = sessions.findIndex((session) => session.id === id)
+    if (index < 0) return
     if (editingId === id) cancelEdit()
-    saveSessions(sessions.filter((session) => session.id !== id))
+    const removed = sessions[index]
+    if (saveSessions(sessions.filter((session) => session.id !== id))) {
+      setDeletedSession({ session: removed, index })
+      setDeleteMessage(`${removed.title} deleted.`)
+    }
     setFormSuccess('')
   }
+
+  const undoDelete = useCallback(() => {
+    if (!deletedSession) return
+    const { session, index } = deletedSession
+    const restored = restoreSession(sessions, session, index)
+    if (saveSessions(restored)) {
+      setDeletedSession(null)
+      setDeleteMessage(`${session.title} restored.`)
+    }
+  }, [deletedSession, saveSessions, sessions])
+
+  useEffect(() => {
+    if (!deletedSession) return
+
+    function handleUndoShortcut(event: KeyboardEvent) {
+      const target = event.target instanceof HTMLElement ? event.target : null
+      const isEditingText = target && (
+        target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+      )
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.shiftKey && !isEditingText) {
+        event.preventDefault()
+        undoDelete()
+      }
+    }
+
+    window.addEventListener('keydown', handleUndoShortcut)
+    return () => window.removeEventListener('keydown', handleUndoShortcut)
+  }, [deletedSession, undoDelete])
 
   return (
     <main className="shell">
@@ -250,6 +289,16 @@ function App() {
         ) : (
           <div className="empty-state"><span className="empty-icon">✳</span><h3>{sessions.length ? 'No sessions match those filters.' : 'Your log starts with one small step.'}</h3><p>{sessions.length ? 'Try a different search or topic.' : 'Add what you worked on today. There is no perfect streak to maintain.'}</p></div>
         )}
+        {deleteMessage && (
+          <div className="undo-notice" role="status" aria-live="polite">
+            <span>{deleteMessage}</span>
+            {deletedSession && (
+              <button className="undo-button" type="button" onClick={undoDelete} aria-keyshortcuts="Control+Z Meta+Z">
+                Undo <kbd>Ctrl/⌘ Z</kbd>
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       <footer className="footer"><span>devlog<span className="brand-dot">.</span></span><span>Built for steady, honest progress.</span><span>Your data stays in this browser.</span></footer>
@@ -258,4 +307,3 @@ function App() {
 }
 
 export default App
-

@@ -88,6 +88,17 @@ export function upsertSession(sessions: CodingSession[], next: CodingSession): C
   return sessions.map((session) => session.id === next.id ? next : session)
 }
 
+export function restoreSession(
+  sessions: CodingSession[],
+  restored: CodingSession,
+  index: number,
+): CodingSession[] {
+  if (sessions.some((session) => session.id === restored.id)) return sessions
+  const next = sessions.slice()
+  next.splice(Math.min(Math.max(index, 0), next.length), 0, restored)
+  return next
+}
+
 export function getSessionSaveMessage(mode: 'create' | 'edit'): string {
   return mode === 'edit' ? 'Session updated.' : 'Session saved.'
 }
@@ -162,4 +173,3 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
     week,
   }
 }
-

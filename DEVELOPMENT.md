@@ -21,7 +21,7 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 
 - [x] Add an edit flow for an existing session, with the same validation as new entries.
 - [x] Add a clear success message after saving or updating a session.
-- [ ] Add a confirmation-free undo action for accidental deletion, with keyboard support.
+- [x] Add a confirmation-free undo action for accidental deletion, with keyboard support.
 - [ ] Export the journal as a JSON backup and test empty and populated exports.
 - [ ] Add a safe import flow that validates every record before saving anything.
 
@@ -36,4 +36,3 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 ## Weekly review
 
 At the end of a week, review the actual entries: what was practised, what got easier, and what should be the next small challenge. A streak is only a display of logged dates; it is not a measure of skill.
-
