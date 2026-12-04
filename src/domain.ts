@@ -190,5 +190,5 @@ export function serializeSessionBackup(
     version: 1,
     exportedAt: exportedAt.toISOString(),
     sessions,
-  }, null, 2)}\\n`
+  }, null, 2)}\n`
 }
