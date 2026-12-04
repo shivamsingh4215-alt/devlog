@@ -64,6 +64,29 @@ describe('session summaries', () => {
   })
 })
 
+describe('JSON session backups', () => {
+  const exportedAt = new Date('2026-12-04T12:30:00.000Z')
+
+  it('exports an empty journal with a version and timestamp', () => {
+    expect(JSON.parse(serializeSessionBackup([], exportedAt))).toEqual({
+      format: 'devlog-backup',
+      version: 1,
+      exportedAt: '2026-12-04T12:30:00.000Z',
+      sessions: [],
+    })
+  })
+
+  it('exports every session with all saved fields', () => {
+    const entries = [session(), session({ id: 'second', title: 'Review tree traversal' })]
+    const backup = JSON.parse(serializeSessionBackup(entries, exportedAt))
+
+    expect(backup.sessions).toEqual(entries)
+    expect(backup.sessions).toHaveLength(2)
+    expect(backup.format).toBe('devlog-backup')
+    expect(backup.version).toBe(1)
+  })
+})
+
 describe('session storage and filtering', () => {
   it('returns a clear confirmation for new and edited sessions', () => {
     expect(getSessionSaveMessage('create')).toBe('Session saved.')
