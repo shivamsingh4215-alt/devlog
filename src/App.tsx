@@ -7,6 +7,7 @@ import {
   parseStoredSessions,
   filterSessions,
   restoreSession,
+  serializeSessionBackup,
   topics,
   upsertSession,
   type CodingSession,
@@ -152,6 +153,16 @@ function App() {
     return () => window.removeEventListener('keydown', handleUndoShortcut)
   }, [deletedSession, undoDelete])
 
+  function exportBackup() {
+    const blob = new Blob([serializeSessionBackup(sessions)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `devlog-backup-${today}.json`
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -263,6 +274,7 @@ function App() {
         <div className="sessions-heading">
           <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2></div>
           <div className="filters">
+            <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
             <label className="search-wrap"><span aria-hidden="true">⌕</span><input aria-label="Search sessions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" /></label>
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
