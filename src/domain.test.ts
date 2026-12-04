@@ -7,6 +7,7 @@ import {
   localDateKey,
   parseStoredSessions,
   restoreSession,
+  serializeSessionBackup,
   upsertSession,
   validateSession,
   type CodingSession,
