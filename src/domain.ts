@@ -173,3 +173,22 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
     week,
   }
 }
+
+export type SessionBackup = {
+  format: 'devlog-backup'
+  version: 1
+  exportedAt: string
+  sessions: CodingSession[]
+}
+
+export function serializeSessionBackup(
+  sessions: CodingSession[],
+  exportedAt = new Date(),
+): string {
+  return `${JSON.stringify({
+    format: 'devlog-backup',
+    version: 1,
+    exportedAt: exportedAt.toISOString(),
+    sessions,
+  }, null, 2)}\\n`
+}
