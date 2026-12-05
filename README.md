@@ -13,6 +13,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Search entries and filter them by topic.
 - Keep entries between visits with browser local storage.
 - Download a versioned JSON backup of all saved sessions, including when the list is filtered.
+- Import a Devlog JSON backup after validating every session; new IDs are added while existing entries are kept.
 - Validate dates and durations, and ignore malformed saved records when loading.
 - Use a responsive dashboard on desktop and mobile.
 
@@ -39,7 +40,7 @@ A day counts when at least one valid session exists for that local calendar date
 
 ## Privacy and storage
 
-Entries stay in this browser's local storage and are not synced across devices. Clearing this site's browser data removes them. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
+Entries stay in this browser's local storage and are not synced across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
 
 ## Next steps
 
