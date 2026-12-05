@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
   getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
+  parseSessionBackup,
   filterSessions,
   restoreSession,
   serializeSessionBackup,
@@ -48,6 +49,8 @@ function App() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deletedSession, setDeletedSession] = useState<DeletedSession | null>(null)
   const [deleteMessage, setDeleteMessage] = useState('')
+  const [backupMessage, setBackupMessage] = useState('')
+  const importInput = useRef<HTMLInputElement>(null)
   const today = localDateKey()
 
   const saveSessions = useCallback((next: CodingSession[]): boolean => {
@@ -152,6 +155,31 @@ function App() {
     window.addEventListener('keydown', handleUndoShortcut)
     return () => window.removeEventListener('keydown', handleUndoShortcut)
   }, [deletedSession, undoDelete])
+
+  async function importBackup(file: File | undefined) {
+    if (!file) return
+    setBackupMessage('')
+    try {
+      const parsed = parseSessionBackup(JSON.parse(await file.text()), today)
+      if (!parsed.ok) {
+        setBackupMessage(parsed.error)
+        return
+      }
+      const existingIds = new Set(sessions.map((session) => session.id))
+      const additions = parsed.sessions.filter((session) => !existingIds.has(session.id))
+      if (!saveSessions([...additions, ...sessions])) {
+        setBackupMessage('Your browser could not save the imported sessions. Check available storage and try again.')
+        return
+      }
+      setBackupMessage(additions.length
+        ? `Imported ${additions.length} ${additions.length === 1 ? 'session' : 'sessions'}; existing sessions were kept.`
+        : 'This backup contains no new sessions. Your journal is unchanged.')
+    } catch {
+      setBackupMessage('Could not read this JSON file. Choose a valid Devlog backup and try again.')
+    } finally {
+      if (importInput.current) importInput.current.value = ''
+    }
+  }
 
   function exportBackup() {
     const blob = new Blob([serializeSessionBackup(sessions)], { type: 'application/json' })
@@ -277,12 +305,16 @@ function App() {
           <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2></div>
           <div className="filters">
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
+            <label className="export-button import-button">Import JSON
+              <input ref={importInput} type="file" accept="application/json,.json" aria-label="Import Devlog backup" onChange={(event) => void importBackup(event.target.files?.[0])} />
+            </label>
             <label className="search-wrap"><span aria-hidden="true">⌕</span><input aria-label="Search sessions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" /></label>
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
             </select>
           </div>
         </div>
+        {backupMessage && <p className="backup-message" role="status" aria-live="polite">{backupMessage}</p>}
         {visibleSessions.length ? (
           <ul className="session-list">
             {visibleSessions.map((session) => (
