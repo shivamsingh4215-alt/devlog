@@ -23,7 +23,7 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 - [x] Add a clear success message after saving or updating a session.
 - [x] Add a confirmation-free undo action for accidental deletion, with keyboard support.
 - [x] Export the journal as a versioned JSON backup and test empty and populated exports.
-- [ ] Add a safe import flow that validates every record before saving anything.
+- [x] Add a safe import flow that validates every record before saving anything.
 
 ### Week 2 — useful reflection
 
