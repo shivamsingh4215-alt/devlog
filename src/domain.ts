@@ -192,3 +192,44 @@ export function serializeSessionBackup(
     sessions,
   }, null, 2)}\n`
 }
+
+export type SessionBackupResult =
+  | { ok: true; sessions: CodingSession[] }
+  | { ok: false; error: string }
+
+export function parseSessionBackup(value: unknown, today = localDateKey()): SessionBackupResult {
+  if (!isRecord(value) || value.format !== 'devlog-backup' || value.version !== 1) {
+    return { ok: false, error: 'This is not a supported Devlog backup.' }
+  }
+  if (typeof value.exportedAt !== 'string' || !Number.isFinite(Date.parse(value.exportedAt))) {
+    return { ok: false, error: 'The backup timestamp is invalid.' }
+  }
+  if (!Array.isArray(value.sessions)) {
+    return { ok: false, error: 'The backup does not contain a session list.' }
+  }
+
+  const parsed: CodingSession[] = []
+  const ids = new Set<string>()
+  for (const [index, item] of value.sessions.entries()) {
+    if (!isRecord(item)) {
+      return { ok: false, error: `Session ${index + 1} is not a valid record.` }
+    }
+    const candidate: SessionDraft = {
+      title: typeof item.title === 'string' ? item.title : '',
+      topic: item.topic as Topic,
+      minutes: typeof item.minutes === 'number' ? item.minutes : 0,
+      date: typeof item.date === 'string' ? item.date : '',
+      notes: typeof item.notes === 'string' ? item.notes : '',
+      repository: typeof item.repository === 'string' ? item.repository : '',
+    }
+    if (typeof item.id !== 'string' || item.id.trim().length === 0 || validateSession(candidate, today)) {
+      return { ok: false, error: `Session ${index + 1} has invalid or unsupported data.` }
+    }
+    if (ids.has(item.id)) {
+      return { ok: false, error: 'The backup contains duplicate session IDs.' }
+    }
+    ids.add(item.id)
+    parsed.push({ ...candidate, id: item.id })
+  }
+  return { ok: true, sessions: parsed }
+}
