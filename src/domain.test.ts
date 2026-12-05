@@ -6,6 +6,7 @@ import {
   getSummaryStats,
   localDateKey,
   parseStoredSessions,
+  parseSessionBackup,
   restoreSession,
   serializeSessionBackup,
   upsertSession,
@@ -75,6 +76,34 @@ describe('JSON session backups', () => {
       exportedAt: '2026-12-04T12:30:00.000Z',
       sessions: [],
     })
+  })
+
+
+  it('imports a valid backup only after validating all sessions', () => {
+    const backup = {
+      ...JSON.parse(serializeSessionBackup([session(), session({ id: 'second', title: 'Review tree traversal' })], exportedAt)),
+    }
+
+    expect(parseSessionBackup(backup, today)).toEqual({ ok: true, sessions: [session(), session({ id: 'second', title: 'Review tree traversal' })] })
+  })
+
+  it('rejects unsupported, malformed, invalid, and duplicate backup data as a whole', () => {
+    const valid = JSON.parse(serializeSessionBackup([session()], exportedAt))
+    expect(parseSessionBackup({ ...valid, version: 2 }, today).ok).toBe(false)
+    expect(parseSessionBackup({ ...valid, sessions: [session(), { id: 'broken' }] }, today)).toEqual({
+      ok: false,
+      error: 'Session 2 has invalid or unsupported data.',
+    })
+    expect(parseSessionBackup({ ...valid, sessions: [session(), session()] }, today)).toEqual({
+      ok: false,
+      error: 'The backup contains duplicate session IDs.',
+    })
+  })
+
+  it('accepts an empty backup and rejects a future dated session', () => {
+    expect(parseSessionBackup(JSON.parse(serializeSessionBackup([], exportedAt)), today)).toEqual({ ok: true, sessions: [] })
+    const future = JSON.parse(serializeSessionBackup([session({ date: '2026-12-02' })], exportedAt))
+    expect(parseSessionBackup(future, today).ok).toBe(false)
   })
 
   it('exports every session with all saved fields', () => {
