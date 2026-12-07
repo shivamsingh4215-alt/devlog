@@ -256,6 +256,19 @@ function App() {
             ))}
           </div>
           <div className="chart-footer"><span>Consistency beats intensity.</span><span>{stats.weekMinutes} min this week</span></div>
+          <section className="topic-totals" aria-labelledby="topic-totals-title">
+            <h3 id="topic-totals-title">THIS WEEK BY TOPIC</h3>
+            {stats.topicTotalsThisWeek.length ? (
+              <ul>
+                {stats.topicTotalsThisWeek.map((total) => (
+                  <li key={total.topic}>
+                    <span>{total.topic}</span>
+                    <span>{total.minutes} min · {total.sessions} {total.sessions === 1 ? 'session' : 'sessions'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p>No sessions logged yet this week.</p>}
+          </section>
         </div>
 
         <section className="entry-panel panel" aria-labelledby="entry-title">
