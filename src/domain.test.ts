@@ -53,6 +53,21 @@ describe('session summaries', () => {
     expect(getCurrentStreak([session({ date: '2026-11-29' })], today)).toBe(0)
   })
 
+  it('totals current week sessions by topic from Monday through today', () => {
+    const stats = getSummaryStats([
+      session({ id: 'monday', topic: 'Frontend', minutes: 30, date: '2026-11-30' }),
+      session({ id: 'today-frontend', topic: 'Frontend', minutes: 15, date: today }),
+      session({ id: 'today-algorithms', topic: 'Algorithms', minutes: 60, date: today }),
+      session({ id: 'sunday', topic: 'Backend', minutes: 50, date: '2026-11-29' }),
+      session({ id: 'future', topic: 'DevOps', minutes: 20, date: '2026-12-02' }),
+    ], today)
+
+    expect(stats.topicTotalsThisWeek).toEqual([
+      { topic: 'Frontend', minutes: 45, sessions: 2 },
+      { topic: 'Algorithms', minutes: 60, sessions: 1 },
+    ])
+  })
+
   it('builds a seven-day chart and separates today from weekly totals', () => {
     const stats = getSummaryStats([
       session({ minutes: 30, date: '2026-11-30' }),
