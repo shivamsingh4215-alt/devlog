@@ -6,6 +6,8 @@ import {
   getSummaryStats,
   localDateKey,
   parseStoredSessions,
+  parseStoredJournal,
+  serializeStoredJournal,
   parseSessionBackup,
   restoreSession,
   serializeSessionBackup,
@@ -138,6 +140,12 @@ describe('session storage and filtering', () => {
   it('returns a clear confirmation for new and edited sessions', () => {
     expect(getSessionSaveMessage('create')).toBe('Session saved.')
     expect(getSessionSaveMessage('edit')).toBe('Session updated.')
+  })
+
+  it('migrates legacy session arrays and reads versioned journal data', () => {
+    const entries = [session()]
+    expect(parseStoredJournal(entries)).toEqual({ sessions: entries, needsMigration: true })
+    expect(parseStoredJournal(JSON.parse(serializeStoredJournal(entries)))).toEqual({ sessions: entries, needsMigration: false })
   })
 
   it('ignores malformed or future records when restoring saved sessions', () => {

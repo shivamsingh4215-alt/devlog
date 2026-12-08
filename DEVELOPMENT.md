@@ -30,7 +30,7 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 - [x] Add topic totals for the current week.
 - [x] Let the activity chart switch between minutes and sessions.
 - [x] Add an inclusive date-range filter for the session list.
-- [ ] Add a storage version and a migration test before changing the saved format.
+- [x] Add a storage version and a migration test before changing the saved format.
 - [ ] Review the app at narrow mobile widths and improve any awkward layouts found.
 
 ## Weekly review

@@ -5,6 +5,8 @@ import {
   getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
+  parseStoredJournal,
+  serializeStoredJournal,
   parseSessionBackup,
   filterSessions,
   restoreSession,
@@ -17,7 +19,8 @@ import {
 } from './domain'
 import './App.css'
 
-const STORAGE_KEY = 'devlog.sessions.v1'
+const STORAGE_KEY = 'devlog.sessions.v2'
+const LEGACY_STORAGE_KEY = 'devlog.sessions.v1'
 
 type DeletedSession = { session: CodingSession; index: number }
 
@@ -32,8 +35,13 @@ const emptyDraft = (): Omit<CodingSession, 'id'> => ({
 
 function readSessions(): CodingSession[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    return raw ? parseStoredSessions(JSON.parse(raw)) : []
+    const current = window.localStorage.getItem(STORAGE_KEY)
+    if (current) return parseStoredJournal(JSON.parse(current)).sessions
+    const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY)
+    if (!legacy) return []
+    const migrated = parseStoredSessions(JSON.parse(legacy))
+    window.localStorage.setItem(STORAGE_KEY, serializeStoredJournal(migrated))
+    return migrated
   } catch {
     return []
   }
@@ -58,7 +66,7 @@ function App() {
 
   const saveSessions = useCallback((next: CodingSession[]): boolean => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      window.localStorage.setItem(STORAGE_KEY, serializeStoredJournal(next))
       setSessions(next)
       setFormError('')
       return true

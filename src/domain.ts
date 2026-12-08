@@ -64,6 +64,19 @@ export function parseStoredSessions(value: unknown): CodingSession[] {
   }) as CodingSession[]
 }
 
+export type StoredJournalResult = { sessions: CodingSession[]; needsMigration: boolean }
+
+export function parseStoredJournal(value: unknown): StoredJournalResult {
+  if (Array.isArray(value)) return { sessions: parseStoredSessions(value), needsMigration: true }
+  if (!isRecord(value) || value.version !== 2 || !Array.isArray(value.sessions)) {
+    return { sessions: [], needsMigration: false }
+  }
+  return { sessions: parseStoredSessions(value.sessions), needsMigration: false }
+}
+
+export function serializeStoredJournal(sessions: CodingSession[]): string {
+  return `${JSON.stringify({ version: 2, sessions }, null, 2)}\n`
+}
 export function filterSessions(
   sessions: CodingSession[],
   query: string,
