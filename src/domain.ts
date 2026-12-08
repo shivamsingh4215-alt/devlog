@@ -68,10 +68,13 @@ export function filterSessions(
   sessions: CodingSession[],
   query: string,
   topic: Topic | 'All',
+  fromDate = '',
+  throughDate = '',
 ): CodingSession[] {
   const normalizedQuery = query.trim().toLocaleLowerCase()
   return sessions
     .filter((session) => topic === 'All' || session.topic === topic)
+    .filter((session) => (!fromDate || session.date >= fromDate) && (!throughDate || session.date <= throughDate))
     .filter((session) => {
       if (!normalizedQuery) return true
       return [session.title, session.topic, session.notes, session.repository]

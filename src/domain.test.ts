@@ -151,6 +151,8 @@ describe('session storage and filtering', () => {
     expect(filterSessions([older, newer], 'two pointers', 'All').map((item) => item.id)).toEqual(['old'])
     expect(filterSessions([older, newer], '', 'Frontend').map((item) => item.id)).toEqual(['new'])
     expect(filterSessions([older, newer], '', 'All').map((item) => item.id)).toEqual(['new', 'old'])
+    expect(filterSessions([older, newer], '', 'All', '2026-11-25', today).map((item) => item.id)).toEqual(['new'])
+    expect(filterSessions([older, newer], 'header', 'All', '2026-11-25', today).map((item) => item.id)).toEqual(['new'])
   })
 
   it('formats the local calendar day instead of shifting to UTC', () => {

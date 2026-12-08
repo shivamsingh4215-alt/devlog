@@ -43,6 +43,8 @@ function App() {
   const [sessions, setSessions] = useState<CodingSession[]>(readSessions)
   const [draft, setDraft] = useState(emptyDraft)
   const [query, setQuery] = useState('')
+  const [fromDate, setFromDate] = useState('')
+  const [throughDate, setThroughDate] = useState('')
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
@@ -68,8 +70,8 @@ function App() {
 
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const visibleSessions = useMemo(
-    () => filterSessions(sessions, query, topicFilter),
-    [sessions, query, topicFilter],
+    () => filterSessions(sessions, query, topicFilter, fromDate, throughDate),
+    [sessions, query, topicFilter, fromDate, throughDate],
   )
   const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
 
@@ -334,6 +336,9 @@ function App() {
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
             </select>
+            <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
+            <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>
+            {(fromDate || throughDate) && <button className="clear-filter" type="button" onClick={() => { setFromDate(''); setThroughDate('') }}>Clear dates</button>}
           </div>
         </div>
         {backupMessage && <p className="backup-message" role="status" aria-live="polite">{backupMessage}</p>}
