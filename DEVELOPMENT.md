@@ -28,7 +28,7 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 ### Week 2 — useful reflection
 
 - [x] Add topic totals for the current week.
-- [ ] Let the activity chart switch between minutes and sessions.
+- [x] Let the activity chart switch between minutes and sessions.
 - [ ] Add a date-range filter for the session list.
 - [ ] Add a storage version and a migration test before changing the saved format.
 - [ ] Review the app at narrow mobile widths and improve any awkward layouts found.

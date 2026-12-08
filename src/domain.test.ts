@@ -77,6 +77,8 @@ describe('session summaries', () => {
     expect(stats.totalMinutes).toBe(55)
     expect(stats.todayMinutes).toBe(25)
     expect(stats.weekMinutes).toBe(55)
+    expect(stats.weekSessions).toBe(2)
+    expect(stats.week.find((day) => day.date === today)?.sessions).toBe(1)
     expect(stats.activeDays).toBe(2)
   })
 })

@@ -43,6 +43,7 @@ function App() {
   const [sessions, setSessions] = useState<CodingSession[]>(readSessions)
   const [draft, setDraft] = useState(emptyDraft)
   const [query, setQuery] = useState('')
+  const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
   const [formSuccess, setFormSuccess] = useState('')
@@ -70,6 +71,7 @@ function App() {
     () => filterSessions(sessions, query, topicFilter),
     [sessions, query, topicFilter],
   )
+  const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -243,19 +245,28 @@ function App() {
         <div className="activity-panel panel">
           <div className="panel-heading">
             <div><p className="eyebrow">THE LAST SEVEN DAYS</p><h2>Your activity</h2></div>
-            <span className="legend"><i /> Minutes coded</span>
+            <div className="chart-controls" role="group" aria-label="Activity chart measure">
+            <button type="button" className={chartMode === 'minutes' ? 'chart-mode active' : 'chart-mode'} aria-pressed={chartMode === 'minutes'} onClick={() => setChartMode('minutes')}>Minutes</button>
+            <button type="button" className={chartMode === 'sessions' ? 'chart-mode active' : 'chart-mode'} aria-pressed={chartMode === 'sessions'} onClick={() => setChartMode('sessions')}>Sessions</button>
           </div>
-          <div className="chart" role="img" aria-label="Coding minutes for the last seven days">
+          </div>
+          <div className="chart" role="img" aria-label={`${chartMode === 'minutes' ? 'Coding minutes' : 'Coding sessions'} for the last seven days`}>
             {stats.week.map((day) => (
+              (() => {
+                const value = day[chartMode]
+                const height = value ? Math.max(12, Math.round((value / chartMaximum) * 100)) : 4
+                return (
               <div className="chart-column" key={day.date}>
                 <div className="bar-track" title={`${day.minutes} minutes`}>
-                  <div className={`bar ${day.date === today ? 'bar-today' : ''}`} style={{ height: `${day.height}%` }} />
+                  <div className={`bar ${day.date === today ? 'bar-today' : ''}`} style={{ height: `${height}%` }} />
                 </div>
                 <span className={day.date === today ? 'day-label day-today' : 'day-label'}>{day.label}</span>
               </div>
+                )
+              })()
             ))}
           </div>
-          <div className="chart-footer"><span>Consistency beats intensity.</span><span>{stats.weekMinutes} min this week</span></div>
+          <div className="chart-footer"><span>Consistency beats intensity.</span><span>{chartMode === 'minutes' ? `${stats.weekMinutes} min` : `${stats.weekSessions} ${stats.weekSessions === 1 ? 'session' : 'sessions'}`} this week</span></div>
           <section className="topic-totals" aria-labelledby="topic-totals-title">
             <h3 id="topic-totals-title">THIS WEEK BY TOPIC</h3>
             {stats.topicTotalsThisWeek.length ? (

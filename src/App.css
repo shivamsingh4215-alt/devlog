@@ -37,8 +37,10 @@
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; }
 .panel-heading .eyebrow { margin-bottom: 7px; }
 .panel h2, .sessions-heading h2 { margin: 0; color: #eff0e9; font: 600 20px 'Manrope', sans-serif; letter-spacing: -.5px; }
-.legend { padding-top: 2px; color: #878d80; font-size: 10px; }
-.legend i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 2px; background: #c7ef60; }
+.chart-controls { display: flex; gap: 3px; padding: 3px; border: 1px solid #30342d; border-radius: 7px; background: #121410; }
+.chart-mode { padding: 5px 8px; border: 0; border-radius: 4px; background: transparent; color: #878d80; font-size: 10px; cursor: pointer; }
+.chart-mode:hover, .chart-mode:focus-visible { color: #e7e9e2; outline: 1px solid #697458; }
+.chart-mode.active { background: #c7ef6017; color: #c7ef60; }
 .chart { height: 176px; margin-top: 14px; display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 16px; }
 .chart-column { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 9px; }
 .bar-track { width: 100%; height: 142px; display: flex; align-items: flex-end; overflow: hidden; border-radius: 5px 5px 0 0; background: repeating-linear-gradient(to top, transparent 0, transparent 34px, #ffffff08 35px, transparent 36px); }

@@ -135,14 +135,17 @@ export type SummaryStats = {
   activeDays: number
   streak: number
   weekMinutes: number
+  weekSessions: number
   topicTotalsThisWeek: Array<{ topic: Topic; minutes: number; sessions: number }>
   week: Array<{ date: string; label: string; minutes: number; height: number }>
 }
 
 export function getSummaryStats(sessions: CodingSession[], today = localDateKey()): SummaryStats {
   const totalsByDay = new Map<string, number>()
+  const sessionsByDay = new Map<string, number>()
   for (const session of sessions) {
     totalsByDay.set(session.date, (totalsByDay.get(session.date) ?? 0) + session.minutes)
+    sessionsByDay.set(session.date, (sessionsByDay.get(session.date) ?? 0) + 1)
   }
 
   const week = Array.from({ length: 7 }, (_, index) => {
@@ -153,6 +156,7 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
       date: key,
       label: new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(date),
       minutes: totalsByDay.get(key) ?? 0,
+      sessions: sessionsByDay.get(key) ?? 0,
       height: 0,
     }
   })
@@ -186,6 +190,7 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
     activeDays: new Set(sessions.map((session) => session.date).filter(isValidDateKey)).size,
     streak: getCurrentStreak(sessions, today),
     weekMinutes: week.reduce((total, day) => total + day.minutes, 0),
+    weekSessions: week.reduce((total, day) => total + day.sessions, 0),
     topicTotalsThisWeek,
     week,
   }
