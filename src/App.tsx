@@ -251,20 +251,18 @@ function App() {
           </div>
           </div>
           <div className="chart" role="img" aria-label={`${chartMode === 'minutes' ? 'Coding minutes' : 'Coding sessions'} for the last seven days`}>
-            {stats.week.map((day) => (
-              (() => {
-                const value = day[chartMode]
-                const height = value ? Math.max(12, Math.round((value / chartMaximum) * 100)) : 4
-                return (
-              <div className="chart-column" key={day.date}>
-                <div className="bar-track" title={`${day.minutes} minutes`}>
-                  <div className={`bar ${day.date === today ? 'bar-today' : ''}`} style={{ height: `${height}%` }} />
+            {stats.week.map((day) => {
+              const value = day[chartMode]
+              const height = value ? Math.max(12, Math.round((value / chartMaximum) * 100)) : 4
+              return (
+                <div className="chart-column" key={day.date}>
+                  <div className="bar-track" title={`${value} ${chartMode}`}>
+                    <div className={`bar ${day.date === today ? 'bar-today' : ''}`} style={{ height: `${height}%` }} />
+                  </div>
+                  <span className={day.date === today ? 'day-label day-today' : 'day-label'}>{day.label}</span>
                 </div>
-                <span className={day.date === today ? 'day-label day-today' : 'day-label'}>{day.label}</span>
-              </div>
-                )
-              })()
-            ))}
+              )
+            })}
           </div>
           <div className="chart-footer"><span>Consistency beats intensity.</span><span>{chartMode === 'minutes' ? `${stats.weekMinutes} min` : `${stats.weekSessions} ${stats.weekSessions === 1 ? 'session' : 'sessions'}`} this week</span></div>
           <section className="topic-totals" aria-labelledby="topic-totals-title">

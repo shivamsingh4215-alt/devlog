@@ -137,7 +137,7 @@ export type SummaryStats = {
   weekMinutes: number
   weekSessions: number
   topicTotalsThisWeek: Array<{ topic: Topic; minutes: number; sessions: number }>
-  week: Array<{ date: string; label: string; minutes: number; height: number }>
+  week: Array<{ date: string; label: string; minutes: number; sessions: number; height: number }>
 }
 
 export function getSummaryStats(sessions: CodingSession[], today = localDateKey()): SummaryStats {
