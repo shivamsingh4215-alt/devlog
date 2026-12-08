@@ -212,6 +212,18 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
   }
 }
 
+function csvCell(value: string): string {
+  const safe = /^[\\u0000-\\u0020]*[=+\\-@]/.test(value) ? "'" + value : value
+  return "\"" + safe.replaceAll("\"", "\"\"") + "\""
+}
+
+export function serializeSessionsCsv(sessions: CodingSession[]): string {
+  const rows = [
+    ['Title', 'Topic', 'Minutes', 'Date', 'Notes', 'Repository'],
+    ...sessions.map((session) => [session.title, session.topic, String(session.minutes), session.date, session.notes, session.repository]),
+  ]
+  return rows.map((row) => row.map(csvCell).join(',')).join('\\r\\n') + '\\r\\n'
+}
 export type SessionBackup = {
   format: 'devlog-backup'
   version: 1

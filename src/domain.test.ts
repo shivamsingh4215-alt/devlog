@@ -11,6 +11,7 @@ import {
   parseSessionBackup,
   restoreSession,
   serializeSessionBackup,
+  serializeSessionsCsv,
   upsertSession,
   validateSession,
   type CodingSession,
@@ -82,6 +83,15 @@ describe('session summaries', () => {
     expect(stats.weekSessions).toBe(2)
     expect(stats.week.find((day) => day.date === today)?.sessions).toBe(1)
     expect(stats.activeDays).toBe(2)
+  })
+})
+
+describe('CSV session export', () => {
+  it('escapes quotes and line breaks and neutralizes formula cells', () => {
+    const csv = serializeSessionsCsv([session({ title: '=SUM(A1:A2)', notes: 'Said "hello"\nnext' })])
+    expect(csv).toContain("\"'=SUM(A1:A2)\"")
+    expect(csv).toContain('"Said ""hello""\nnext"')
+    expect(csv.startsWith('"Title","Topic","Minutes","Date","Notes","Repository"\r\n')).toBe(true)
   })
 })
 
