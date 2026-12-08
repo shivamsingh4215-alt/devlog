@@ -150,7 +150,9 @@
   .entry-panel { min-height: 0; }
   .sessions-heading { align-items: flex-start; flex-direction: column; }
   .filters { width: 100%; flex-wrap: wrap; }
-  .search-wrap { flex: 1; }
+  .search-wrap { flex: 1; min-width: 140px; }
+  .date-filter { flex: 1 1 145px; min-width: 0; }
+  .date-filter input { width: auto; min-width: 0; flex: 1; }
 }
 @media (max-width: 440px) {
   .topbar-note { font-size: 0; }
