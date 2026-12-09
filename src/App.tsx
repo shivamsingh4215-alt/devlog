@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
+  getSessionListSummary,
   getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
@@ -84,6 +85,7 @@ function App() {
     () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder),
     [sessions, query, topicFilter, fromDate, throughDate, sortOrder],
   )
+  const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
   const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate)
 
@@ -355,7 +357,7 @@ function App() {
 
       <section className="sessions-section" aria-labelledby="sessions-title">
         <div className="sessions-heading">
-          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2></div>
+          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2><p className="session-summary">Showing {visibleSummary.sessionCount} of {sessions.length} sessions · {visibleSummary.totalMinutes} min</p></div>
           <div className="filters">
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
             <button className="export-button" type="button" onClick={exportCsv}>Export CSV</button>

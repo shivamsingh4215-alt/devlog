@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
+  getSessionListSummary,
   getSessionSaveMessage,
   getCurrentStreak,
   getSummaryStats,
@@ -150,6 +151,16 @@ describe('JSON session backups', () => {
     expect(backup.sessions).toHaveLength(2)
     expect(backup.format).toBe('devlog-backup')
     expect(backup.version).toBe(1)
+  })
+})
+
+describe('session list summary', () => {
+  it('totals only the sessions in the supplied list', () => {
+    expect(getSessionListSummary([session({ minutes: 20 }), session({ id: 'second', minutes: 35 })])).toEqual({
+      sessionCount: 2,
+      totalMinutes: 55,
+    })
+    expect(getSessionListSummary([])).toEqual({ sessionCount: 0, totalMinutes: 0 })
   })
 })
 

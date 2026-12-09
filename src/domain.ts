@@ -107,6 +107,14 @@ export function filterSessions(
     })
 }
 
+export type SessionListSummary = { sessionCount: number; totalMinutes: number }
+
+export function getSessionListSummary(sessions: CodingSession[]): SessionListSummary {
+  return {
+    sessionCount: sessions.length,
+    totalMinutes: sessions.reduce((total, session) => total + session.minutes, 0),
+  }
+}
 export function upsertSession(sessions: CodingSession[], next: CodingSession): CodingSession[] {
   if (!sessions.some((session) => session.id === next.id)) return [next, ...sessions]
   return sessions.map((session) => session.id === next.id ? next : session)
