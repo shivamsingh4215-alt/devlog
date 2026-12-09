@@ -55,7 +55,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [throughDate, setThroughDate] = useState('')
-  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'longest' | 'shortest'>('newest')
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
@@ -366,9 +366,11 @@ function App() {
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
             </select>
-            <select aria-label="Sort sessions" className="filter-select" value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest')}>
+            <select aria-label="Sort sessions" className="filter-select" value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest' | 'longest' | 'shortest')}>
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
+              <option value="longest">Longest first</option>
+              <option value="shortest">Shortest first</option>
             </select>
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
             <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>
