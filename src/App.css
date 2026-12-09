@@ -60,6 +60,9 @@
 .plus-mark { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #3a4031; border-radius: 8px; color: #c7ef60; font-size: 18px; }
 .entry-panel form { display: flex; flex-direction: column; gap: 7px; }
 .field-label { margin-top: 4px; color: #b5b9af; font-size: 10px; font-weight: 600; }
+.field-heading { margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.field-heading .field-label { margin-top: 0; }
+.character-count { color: #737a70; font: 9px 'DM Mono', monospace; white-space: nowrap; }
 .input { width: 100%; min-width: 0; min-height: 36px; padding: 8px 10px; outline: none; border: 1px solid #343831; border-radius: 6px; background: #121410; color: #e7e9e2; font-size: 11px; }
 .input::placeholder { color: #696f65; }
 .input:focus { border-color: #88a94c; box-shadow: 0 0 0 2px #c7ef6016; }

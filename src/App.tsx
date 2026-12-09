@@ -314,7 +314,7 @@ function App() {
             <span className="plus-mark">+</span>
           </div>
           <form onSubmit={handleSubmit} noValidate>
-            <label className="field-label" htmlFor="session-title">What did you work on?</label>
+            <div className="field-heading"><label className="field-label" htmlFor="session-title">What did you work on?</label><span className="character-count">{draft.title.length}/100</span></div>
             <input id="session-title" className="input" value={draft.title} maxLength={100} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. Built a responsive nav" />
             <div className="form-row">
               <div>
@@ -343,7 +343,7 @@ function App() {
                 <input id="session-repo" className="input" value={draft.repository} maxLength={80} onChange={(event) => setDraft({ ...draft, repository: event.target.value })} placeholder="owner/project" />
               </div>
             </div>
-            <label className="field-label" htmlFor="session-notes">One thing you learned <span>(optional)</span></label>
+            <div className="field-heading"><label className="field-label" htmlFor="session-notes">One thing you learned <span>(optional)</span></label><span className="character-count">{draft.notes.length}/500</span></div>
             <textarea id="session-notes" className="input notes-input" value={draft.notes} maxLength={500} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="A small note helps future you." rows={2} />
             {formError && <p className="form-error" role="alert">{formError}</p>}
             {formSuccess && <p className="form-success" role="status" aria-live="polite">{formSuccess}</p>}
