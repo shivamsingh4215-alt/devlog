@@ -66,6 +66,7 @@ function App() {
   const [deleteMessage, setDeleteMessage] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
   const importInput = useRef<HTMLInputElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
   const today = localDateKey()
 
   const saveSessions = useCallback((next: CodingSession[]): boolean => {
@@ -173,6 +174,24 @@ function App() {
     window.addEventListener('keydown', handleUndoShortcut)
     return () => window.removeEventListener('keydown', handleUndoShortcut)
   }, [deletedSession, undoDelete])
+
+  useEffect(() => {
+    function handleSearchShortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchInput.current?.focus()
+        searchInput.current?.select()
+        return
+      }
+      if (event.key === 'Escape' && document.activeElement === searchInput.current) {
+        setQuery('')
+        searchInput.current?.blur()
+      }
+    }
+
+    window.addEventListener('keydown', handleSearchShortcut)
+    return () => window.removeEventListener('keydown', handleSearchShortcut)
+  }, [])
 
   async function importBackup(file: File | undefined) {
     if (!file) return
@@ -364,7 +383,7 @@ function App() {
             <label className="export-button import-button">Import JSON
               <input ref={importInput} type="file" accept="application/json,.json" aria-label="Import Devlog backup" onChange={(event) => void importBackup(event.target.files?.[0])} />
             </label>
-            <label className="search-wrap"><span aria-hidden="true">⌕</span><input aria-label="Search sessions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" /></label>
+            <label className="search-wrap"><span aria-hidden="true">⌕</span><input ref={searchInput} aria-label="Search sessions" aria-keyshortcuts="Control+K Meta+K" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" /><kbd className="search-shortcut">Ctrl/⌘ K</kbd></label>
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
             </select>
