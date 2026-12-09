@@ -5,6 +5,7 @@ import {
   getCurrentStreak,
   getSummaryStats,
   localDateKey,
+  quickDurations,
   parseStoredSessions,
   parseStoredJournal,
   serializeStoredJournal,
@@ -30,6 +31,12 @@ const session = (overrides: Partial<CodingSession> = {}): CodingSession => ({
 })
 
 describe('session validation', () => {
+  it('keeps every quick duration within the accepted session range', () => {
+    expect(quickDurations).toEqual([15, 30, 45, 60])
+    for (const minutes of quickDurations) {
+      expect(validateSession({ ...session(), minutes }, today)).toBe('')
+    }
+  })
   it('accepts a complete session with optional notes omitted', () => {
     expect(validateSession({ ...session(), notes: '', repository: '' }, today)).toBe('')
   })

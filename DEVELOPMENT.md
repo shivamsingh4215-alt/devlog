@@ -13,7 +13,7 @@ The goal is to build a dependable habit and a portfolio-quality app. A green con
 
 If there is no time to code, leave the graph alone. Do not backdate work, generate placeholder commits, or log a session that did not happen.
 
-## First two weeks
+## Practice roadmap
 
 Each item is a separate practice session, not a deadline. Skip or split any item that grows too large.
 
@@ -32,6 +32,10 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 - [x] Add an inclusive date-range filter for the session list.
 - [x] Add a storage version and a migration test before changing the saved format.
 - [ ] Review the app at narrow mobile widths and improve any awkward layouts found.
+
+### Week 3 — smoother logging
+
+- [x] Add quick duration buttons to speed up session logging.
 
 ## Weekly review
 

@@ -1,4 +1,5 @@
 export const topics = ['Frontend', 'Backend', 'Algorithms', 'DevOps', 'Learning'] as const
+export const quickDurations = [15, 30, 45, 60] as const
 export type Topic = (typeof topics)[number]
 
 export type CodingSession = {

@@ -9,6 +9,7 @@ import {
   serializeStoredJournal,
   parseSessionBackup,
   filterSessions,
+  quickDurations,
   restoreSession,
   serializeSessionBackup,
   serializeSessionsCsv,
@@ -321,6 +322,11 @@ function App() {
               <div>
                 <label className="field-label" htmlFor="session-minutes">Minutes</label>
                 <input id="session-minutes" className="input" type="number" min={1} max={1440} value={draft.minutes} onChange={(event) => setDraft({ ...draft, minutes: Number(event.target.value) })} />
+                <div className="duration-presets" role="group" aria-label="Quick session duration">
+                  {quickDurations.map((minutes) => (
+                    <button key={minutes} type="button" className={draft.minutes === minutes ? 'duration-preset active' : 'duration-preset'} aria-label={`${minutes} minutes`} aria-pressed={draft.minutes === minutes} onClick={() => setDraft({ ...draft, minutes })}>{minutes}m</button>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="form-row">
