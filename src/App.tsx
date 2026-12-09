@@ -85,6 +85,7 @@ function App() {
     [sessions, query, topicFilter, fromDate, throughDate, sortOrder],
   )
   const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
+  const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -371,7 +372,7 @@ function App() {
             </select>
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
             <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>
-            {(fromDate || throughDate) && <button className="clear-filter" type="button" onClick={() => { setFromDate(''); setThroughDate('') }}>Clear dates</button>}
+            {hasActiveFilters && <button className="clear-filter" type="button" onClick={() => { setQuery(''); setTopicFilter('All'); setFromDate(''); setThroughDate('') }}>Clear filters</button>}
           </div>
         </div>
         {backupMessage && <p className="backup-message" role="status" aria-live="polite">{backupMessage}</p>}
@@ -393,7 +394,7 @@ function App() {
             ))}
           </ul>
         ) : (
-          <div className="empty-state"><span className="empty-icon">✳</span><h3>{sessions.length ? 'No sessions match those filters.' : 'Your log starts with one small step.'}</h3><p>{sessions.length ? 'Try a different search or topic.' : 'Add what you worked on today. There is no perfect streak to maintain.'}</p></div>
+          <div className="empty-state"><span className="empty-icon">✳</span><h3>{sessions.length ? 'No sessions match those filters.' : 'Your log starts with one small step.'}</h3><p>{sessions.length ? 'Change or clear your search and filters to see more sessions.' : 'Add what you worked on today. There is no perfect streak to maintain.'}</p></div>
         )}
         {deleteMessage && (
           <div className="undo-notice" role="status" aria-live="polite">
