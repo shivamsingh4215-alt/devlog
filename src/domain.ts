@@ -84,6 +84,7 @@ export function filterSessions(
   topic: Topic | 'All',
   fromDate = '',
   throughDate = '',
+  sortOrder: 'newest' | 'oldest' = 'newest',
 ): CodingSession[] {
   const normalizedQuery = query.trim().toLocaleLowerCase()
   return sessions
@@ -97,7 +98,9 @@ export function filterSessions(
         .includes(normalizedQuery)
     })
     .slice()
-    .sort((first, second) => second.date.localeCompare(first.date))
+    .sort((first, second) => sortOrder === 'newest'
+      ? second.date.localeCompare(first.date)
+      : first.date.localeCompare(second.date))
 }
 
 export function upsertSession(sessions: CodingSession[], next: CodingSession): CodingSession[] {
