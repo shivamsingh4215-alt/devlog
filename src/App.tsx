@@ -418,6 +418,7 @@ function App() {
             <div className="date-presets" role="group" aria-label="Date range shortcuts">
               <button type="button" onClick={() => applyDatePreset('today')}>Today</button>
               <button type="button" onClick={() => applyDatePreset('last7Days')}>7 days</button>
+              <button type="button" onClick={() => applyDatePreset('last30Days')}>30 days</button>
               <button type="button" onClick={() => applyDatePreset('thisWeek')}>This week</button>
             </div>
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
