@@ -47,7 +47,11 @@ function readSessions(): CodingSession[] {
     const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY)
     if (!legacy) return []
     const migrated = parseStoredSessions(JSON.parse(legacy))
-    window.localStorage.setItem(STORAGE_KEY, serializeStoredJournal(migrated))
+    try {
+      window.localStorage.setItem(STORAGE_KEY, serializeStoredJournal(migrated))
+    } catch {
+      // Keep the legacy entries usable if storage is temporarily full or unavailable.
+    }
     return migrated
   } catch {
     return []
