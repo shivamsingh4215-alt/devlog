@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
+  getDateRangePreset,
   getSessionListSummary,
   getSessionSaveMessage,
   getCurrentStreak,
@@ -151,6 +152,15 @@ describe('JSON session backups', () => {
     expect(backup.sessions).toHaveLength(2)
     expect(backup.format).toBe('devlog-backup')
     expect(backup.version).toBe(1)
+  })
+})
+
+describe('date range shortcuts', () => {
+  it('returns today, the trailing seven days, and a Monday-based week', () => {
+    expect(getDateRangePreset('today', '2026-12-10')).toEqual({ from: '2026-12-10', through: '2026-12-10' })
+    expect(getDateRangePreset('last7Days', '2026-12-10')).toEqual({ from: '2026-12-04', through: '2026-12-10' })
+    expect(getDateRangePreset('thisWeek', '2026-12-10')).toEqual({ from: '2026-12-07', through: '2026-12-10' })
+    expect(getDateRangePreset('thisWeek', '2026-12-01')).toEqual({ from: '2026-11-30', through: '2026-12-01' })
   })
 })
 

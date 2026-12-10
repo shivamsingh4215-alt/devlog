@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
+  getDateRangePreset,
   getSessionListSummary,
   getSessionSaveMessage,
   localDateKey,
@@ -17,6 +18,7 @@ import {
   topics,
   upsertSession,
   type CodingSession,
+  type DateRangePreset,
   type Topic,
   validateSession,
 } from './domain'
@@ -218,6 +220,12 @@ function App() {
     }
   }
 
+  function applyDatePreset(preset: DateRangePreset) {
+    const range = getDateRangePreset(preset, today)
+    setFromDate(range.from)
+    setThroughDate(range.through)
+  }
+
   function exportCsv() {
     const blob = new Blob([serializeSessionsCsv(sessions)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
@@ -393,6 +401,11 @@ function App() {
               <option value="longest">Longest first</option>
               <option value="shortest">Shortest first</option>
             </select>
+            <div className="date-presets" role="group" aria-label="Date range shortcuts">
+              <button type="button" onClick={() => applyDatePreset('today')}>Today</button>
+              <button type="button" onClick={() => applyDatePreset('last7Days')}>7 days</button>
+              <button type="button" onClick={() => applyDatePreset('thisWeek')}>This week</button>
+            </div>
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
             <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>
             {hasActiveFilters && <button className="clear-filter" type="button" onClick={() => { setQuery(''); setTopicFilter('All'); setFromDate(''); setThroughDate('') }}>Clear filters</button>}

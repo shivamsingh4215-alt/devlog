@@ -106,6 +106,9 @@
 .date-filter input { width: 112px; border: 0; outline: 0; background: transparent; color: #a9afa2; font: 9px 'DM Mono', monospace; }
 .clear-filter { border: 0; background: transparent; color: #c7ef60; font-size: 10px; cursor: pointer; }
 .clear-filter:hover, .clear-filter:focus-visible { text-decoration: underline; }
+.date-presets { display: flex; align-items: center; gap: 3px; }
+.date-presets button { min-height: 30px; padding: 0 7px; border: 1px solid #343831; border-radius: 5px; background: #171916; color: #9da593; font-size: 9px; white-space: nowrap; cursor: pointer; }
+.date-presets button:hover, .date-presets button:focus-visible { border-color: #879d5d; color: #c7ef60; outline: none; }
 .session-list { padding: 0; margin: 0; list-style: none; border: 1px solid #2e312c; border-radius: 10px; overflow: hidden; }
 .session-item { min-height: 78px; padding: 15px 17px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto auto; align-items: center; gap: 13px; background: #171916; }
 .session-item + .session-item { border-top: 1px solid #2a2d27; }
