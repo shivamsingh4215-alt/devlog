@@ -99,7 +99,7 @@ export function filterSessions(
   topic: Topic | 'All',
   fromDate = '',
   throughDate = '',
-  sortOrder: 'newest' | 'oldest' | 'longest' | 'shortest' = 'newest',
+  sortOrder: 'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc' = 'newest',
 ): CodingSession[] {
   const normalizedQuery = query.trim().toLocaleLowerCase()
   return sessions
@@ -116,6 +116,8 @@ export function filterSessions(
     .sort((first, second) => {
       if (sortOrder === 'newest') return second.date.localeCompare(first.date)
       if (sortOrder === 'oldest') return first.date.localeCompare(second.date)
+      if (sortOrder === 'titleAsc') return first.title.localeCompare(second.title, undefined, { sensitivity: 'base' })
+      if (sortOrder === 'titleDesc') return second.title.localeCompare(first.title, undefined, { sensitivity: 'base' })
       return sortOrder === 'longest'
         ? second.minutes - first.minutes
         : first.minutes - second.minutes

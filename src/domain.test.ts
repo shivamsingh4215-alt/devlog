@@ -215,6 +215,10 @@ describe('session storage and filtering', () => {
     const extended = session({ id: 'extended', minutes: 90 })
     expect(filterSessions([brief, extended], '', 'All', '', '', 'longest').map((item) => item.id)).toEqual(['extended', 'brief'])
     expect(filterSessions([brief, extended], '', 'All', '', '', 'shortest').map((item) => item.id)).toEqual(['brief', 'extended'])
+    const beta = session({ id: 'beta', title: 'beta task' })
+    const alpha = session({ id: 'alpha', title: 'Alpha task' })
+    expect(filterSessions([beta, alpha], '', 'All', '', '', 'titleAsc').map((item) => item.id)).toEqual(['alpha', 'beta'])
+    expect(filterSessions([beta, alpha], '', 'All', '', '', 'titleDesc').map((item) => item.id)).toEqual(['beta', 'alpha'])
   })
 
   it('formats the local calendar day instead of shifting to UTC', () => {
