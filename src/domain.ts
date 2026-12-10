@@ -262,7 +262,7 @@ export function serializeSessionsCsv(sessions: CodingSession[]): string {
     ['Title', 'Topic', 'Minutes', 'Date', 'Notes', 'Repository'],
     ...sessions.map((session) => [session.title, session.topic, String(session.minutes), session.date, session.notes, session.repository]),
   ]
-  return rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
+  return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
 }
 export type SessionBackup = {
   format: 'devlog-backup'

@@ -13,7 +13,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Review this week’s session and focus-minute totals by topic (Monday through today).
 - Search with Ctrl/⌘+K, filter by topic or inclusive date range (with Today, 7 days, and This week shortcuts), clear filters together, sort by date or duration, and see matching session totals.
 - Keep entries between visits with browser local storage; older saved journals are migrated to the current version when opened.
-- Download a versioned JSON backup or spreadsheet-friendly CSV of all saved sessions, including when the list is filtered.
+- Download a versioned JSON backup or spreadsheet-friendly UTF-8 CSV of all saved sessions, including when the list is filtered.
 - Import a Devlog JSON backup after validating every session; new IDs are added while existing entries are kept.
 - Validate dates and durations, and ignore malformed saved records when loading.
 - Use a responsive dashboard on desktop and mobile.

@@ -110,7 +110,7 @@ describe('CSV session export', () => {
     const csv = serializeSessionsCsv([session({ title: '=SUM(A1:A2)', notes: 'Said "hello"\nnext' })])
     expect(csv).toContain("\"'=SUM(A1:A2)\"")
     expect(csv).toContain('"Said ""hello""\nnext"')
-    expect(csv.startsWith('"Title","Topic","Minutes","Date","Notes","Repository"\r\n')).toBe(true)
+    expect(csv.startsWith('\uFEFF"Title","Topic","Minutes","Date","Notes","Repository"\r\n')).toBe(true)
   })
 })
 
