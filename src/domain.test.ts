@@ -7,6 +7,7 @@ import {
   getSessionSaveMessage,
   getCurrentStreak,
   getSummaryStats,
+  getWeeklyActivityLabel,
   localDateKey,
   quickDurations,
   parseStoredSessions,
@@ -48,6 +49,14 @@ describe('session validation', () => {
     expect(validateSession({ ...session(), date: '2025-02-29' }, today)).toMatch(/valid session date/)
     expect(validateSession({ ...session(), date: '2026-12-02' }, today)).toMatch(/future/)
     expect(validateSession({ ...session(), minutes: 1.5 }, today)).toMatch(/whole number/)
+  })
+})
+
+describe('weekly activity labels', () => {
+  it('includes the selected measure and each day value', () => {
+    const week = [{ label: 'Mon', minutes: 30, sessions: 2 }, { label: 'Tue', minutes: 0, sessions: 0 }]
+    expect(getWeeklyActivityLabel(week, 'minutes')).toBe('Coding minutes for the last seven days: Mon 30, Tue 0')
+    expect(getWeeklyActivityLabel(week, 'sessions')).toBe('Coding sessions for the last seven days: Mon 2, Tue 0')
   })
 })
 

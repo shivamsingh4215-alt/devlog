@@ -4,6 +4,7 @@ import {
   getSummaryStats,
   getDateRangePreset,
   getSessionListSummary,
+  getWeeklyActivityLabel,
   copySessionAsDraft,
   getSessionSaveMessage,
   localDateKey,
@@ -314,7 +315,7 @@ function App() {
             <button type="button" className={chartMode === 'sessions' ? 'chart-mode active' : 'chart-mode'} aria-pressed={chartMode === 'sessions'} onClick={() => setChartMode('sessions')}>Sessions</button>
           </div>
           </div>
-          <div className="chart" role="img" aria-label={`${chartMode === 'minutes' ? 'Coding minutes' : 'Coding sessions'} for the last seven days`}>
+          <div className="chart" role="img" aria-label={getWeeklyActivityLabel(stats.week, chartMode)}>
             {stats.week.map((day) => {
               const value = day[chartMode]
               const height = value ? Math.max(12, Math.round((value / chartMaximum) * 100)) : 4

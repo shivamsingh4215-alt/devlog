@@ -188,6 +188,14 @@ export type SummaryStats = {
   week: Array<{ date: string; label: string; minutes: number; sessions: number; height: number }>
 }
 
+export function getWeeklyActivityLabel(
+  week: Array<Pick<SummaryStats['week'][number], 'label' | 'minutes' | 'sessions'>> ,
+  mode: 'minutes' | 'sessions',
+): string {
+  const unit = mode === 'minutes' ? 'minutes' : 'sessions'
+  const days = week.map((day) => `${day.label} ${day[mode]}`).join(', ')
+  return `Coding ${unit} for the last seven days: ${days}`
+}
 export function getSummaryStats(sessions: CodingSession[], today = localDateKey()): SummaryStats {
   const totalsByDay = new Map<string, number>()
   const sessionsByDay = new Map<string, number>()
