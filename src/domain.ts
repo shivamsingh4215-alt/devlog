@@ -143,6 +143,10 @@ export function restoreSession(
   return next
 }
 
+export function copySessionAsDraft(session: CodingSession, today = localDateKey()): SessionDraft {
+  const { id: _id, ...draft } = session
+  return { ...draft, date: today }
+}
 export function getSessionSaveMessage(mode: 'create' | 'edit'): string {
   return mode === 'edit' ? 'Session updated.' : 'Session saved.'
 }

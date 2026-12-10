@@ -4,6 +4,7 @@ import {
   getSummaryStats,
   getDateRangePreset,
   getSessionListSummary,
+  copySessionAsDraft,
   getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
@@ -125,6 +126,14 @@ function App() {
       notes: session.notes,
       repository: session.repository,
     })
+    setFormError('')
+    setFormSuccess('')
+    document.getElementById('entry-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  function duplicateSession(session: CodingSession) {
+    setEditingId(null)
+    setDraft(copySessionAsDraft(session, today))
     setFormError('')
     setFormSuccess('')
     document.getElementById('entry-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -423,6 +432,7 @@ function App() {
                 </div>
                 <strong className="session-minutes">{session.minutes}<span> min</span></strong>
                 <div className="session-actions">
+                  <button className="duplicate-button" type="button" aria-label={`Duplicate ${session.title}`} onClick={() => duplicateSession(session)}>Copy</button>
                   <button className="edit-button" type="button" aria-label={`Edit ${session.title}`} onClick={() => editSession(session)}>Edit</button>
                   <button className="delete-button" type="button" aria-label={`Delete ${session.title}`} onClick={() => removeSession(session.id)}>×</button>
                 </div>

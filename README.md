@@ -7,7 +7,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 ## Features
 
 - Log a session with a short description, topic, minutes, date, repository, and learning note; choose a common duration with one click and see title/note character counts.
-- Edit a saved session without creating a duplicate entry.
+- Edit a saved session without creating a duplicate entry, or copy one into a new draft for today.
 - Undo an accidental deletion with the Undo button or Ctrl/⌘+Z.
 - See total focus time, active days, a current practice streak, and a seven-day activity chart that switches between focus minutes and session counts.
 - Review this week’s session and focus-minute totals by topic (Monday through today).

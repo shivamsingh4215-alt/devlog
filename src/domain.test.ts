@@ -3,6 +3,7 @@ import {
   filterSessions,
   getDateRangePreset,
   getSessionListSummary,
+  copySessionAsDraft,
   getSessionSaveMessage,
   getCurrentStreak,
   getSummaryStats,
@@ -208,6 +209,17 @@ describe('session storage and filtering', () => {
 
   it('formats the local calendar day instead of shifting to UTC', () => {
     expect(localDateKey(new Date(2026, 11, 1, 0, 15))).toBe('2026-12-01')
+  })
+
+  it('copies a session into a new draft dated today without its ID', () => {
+    expect(copySessionAsDraft(session(), '2026-12-10')).toEqual({
+      title: 'Build a responsive header',
+      topic: 'Frontend',
+      minutes: 45,
+      date: '2026-12-10',
+      notes: 'Practised flexbox and spacing.',
+      repository: 'shivam/site',
+    })
   })
 
   it('updates an existing session in place without creating a duplicate', () => {
