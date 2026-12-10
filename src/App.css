@@ -118,8 +118,9 @@
 .session-title-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .session-title-row h3 { overflow: hidden; margin: 0; color: #e7e9e2; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .session-topic { padding: 3px 7px; border-radius: 20px; background: #a8d44c18; color: #b7d978; font-size: 9px; white-space: nowrap; }
-.session-notes { margin: 5px 0 0; color: #8e9489; font-size: 10px; }
+.session-notes { margin: 5px 0 0; color: #8e9489; font-size: 10px; overflow-wrap: anywhere; }
 .session-meta { margin-top: 7px; display: flex; gap: 13px; color: #70766c; font: 9px 'DM Mono', monospace; }
+.session-meta span { min-width: 0; overflow-wrap: anywhere; }
 .session-minutes { color: #dce1d4; font: 600 12px 'Manrope', sans-serif; white-space: nowrap; }
 .session-minutes span { color: #7e847a; font: 400 9px 'DM Sans', sans-serif; }
 .session-actions { display: flex; align-items: center; gap: 4px; }

@@ -31,7 +31,7 @@ Each item is a separate practice session, not a deadline. Skip or split any item
 - [x] Let the activity chart switch between minutes and sessions.
 - [x] Add an inclusive date-range filter for the session list.
 - [x] Add a storage version and a migration test before changing the saved format.
-- [ ] Review the app at narrow mobile widths and improve any awkward layouts found.
+- [x] Review narrow mobile layouts and wrap long notes and repository names to prevent horizontal overflow.
 
 ### Week 3 — smoother logging
 
