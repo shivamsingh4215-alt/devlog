@@ -5,6 +5,7 @@ import {
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
+  formatFocusDuration,
   getBackupImportMessage,
   getWeeklyActivityLabel,
   getGithubRepositoryUrl,
@@ -406,7 +407,7 @@ function App() {
 
       <section className="sessions-section" aria-labelledby="sessions-title">
         <div className="sessions-heading">
-          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2><p className="session-summary">Showing {visibleSummary.sessionCount} of {sessions.length} sessions · {visibleSummary.totalMinutes} min</p></div>
+          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2><p className="session-summary">Showing {visibleSummary.sessionCount} of {sessions.length} sessions · {formatFocusDuration(visibleSummary.totalMinutes)} total focus time</p></div>
           <div className="filters">
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
             <button className="export-button" type="button" onClick={exportCsv}>Export CSV</button>

@@ -5,6 +5,7 @@ import {
   getGithubRepositoryUrl,
   isDateRangePresetActive,
   getSessionListSummary,
+  formatFocusDuration,
   getBackupImportMessage,
   copySessionAsDraft,
   getSessionSaveMessage,
@@ -213,6 +214,15 @@ describe('date range shortcuts', () => {
     expect(isDateRangePresetActive('last7Days', '2026-12-04', '2026-12-10', '2026-12-10')).toBe(true)
     expect(isDateRangePresetActive('last7Days', '2026-12-03', '2026-12-10', '2026-12-10')).toBe(false)
     expect(isDateRangePresetActive('today', '', '', '2026-12-10')).toBe(false)
+  })
+})
+
+describe('focus duration formatting', () => {
+  it('shows short totals in minutes and longer totals in hours and minutes', () => {
+    expect(formatFocusDuration(0)).toBe('0 min')
+    expect(formatFocusDuration(45)).toBe('45 min')
+    expect(formatFocusDuration(60)).toBe('1h')
+    expect(formatFocusDuration(125)).toBe('2h 5m')
   })
 })
 

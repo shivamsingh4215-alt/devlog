@@ -165,6 +165,13 @@ export function filterSessions(
     })
 }
 
+export function formatFocusDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  if (hours === 0) return `${minutes} min`
+  return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`
+}
+
 export type SessionListSummary = { sessionCount: number; totalMinutes: number }
 
 export function getSessionListSummary(sessions: CodingSession[]): SessionListSummary {
