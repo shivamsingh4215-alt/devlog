@@ -14,6 +14,7 @@ import {
   quickDurations,
   parseStoredSessions,
   parseStoredJournal,
+  parseCurrentJournal,
   serializeStoredJournal,
   parseSessionBackup,
   isSessionBackupSizeAllowed,
@@ -216,6 +217,11 @@ describe('session storage and filtering', () => {
   it('returns a clear confirmation for new and edited sessions', () => {
     expect(getSessionSaveMessage('create')).toBe('Session saved.')
     expect(getSessionSaveMessage('edit')).toBe('Session updated.')
+  })
+
+  it('falls back when the current journal text is invalid but preserves valid empty journals', () => {
+    expect(parseCurrentJournal('{broken json')).toBeNull()
+    expect(parseCurrentJournal(JSON.stringify({ version: 2, sessions: [] }))).toEqual([])
   })
 
   it('migrates legacy session arrays and reads versioned journal data', () => {

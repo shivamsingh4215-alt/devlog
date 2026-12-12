@@ -12,6 +12,7 @@ import {
   localDateKey,
   parseStoredSessions,
   parseStoredJournal,
+  parseCurrentJournal,
   serializeStoredJournal,
   parseSessionBackup,
   isSessionBackupSizeAllowed,
@@ -46,7 +47,8 @@ const emptyDraft = (): Omit<CodingSession, 'id'> => ({
 function readSessions(): CodingSession[] {
   try {
     const current = window.localStorage.getItem(STORAGE_KEY)
-    if (current) return parseStoredJournal(JSON.parse(current)).sessions
+    const currentSessions = parseCurrentJournal(current)
+    if (currentSessions !== null) return currentSessions
     const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY)
     if (!legacy) return []
     const migrated = parseStoredSessions(JSON.parse(legacy))

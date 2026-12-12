@@ -103,6 +103,19 @@ export function parseStoredJournal(value: unknown): StoredJournalResult {
   return { sessions: parseStoredSessions(value.sessions), needsMigration: false }
 }
 
+export function parseCurrentJournal(raw: string | null): CodingSession[] | null {
+  if (!raw) return null
+  try {
+    const value: unknown = JSON.parse(raw)
+    const isCurrentFormat = Array.isArray(value) || (
+      isRecord(value) && value.version === 2 && Array.isArray(value.sessions)
+    )
+    return isCurrentFormat ? parseStoredJournal(value).sessions : null
+  } catch {
+    return null
+  }
+}
+
 export function serializeStoredJournal(sessions: CodingSession[]): string {
   return `${JSON.stringify({ version: 2, sessions }, null, 2)}\n`
 }
