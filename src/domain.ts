@@ -38,6 +38,18 @@ export function getDateRangePreset(preset: DateRangePreset, today = localDateKey
   const mondayOffset = (new Date(todayNumber * 86_400_000).getUTCDay() + 6) % 7
   return { from: new Date((todayNumber - mondayOffset) * 86_400_000).toISOString().slice(0, 10), through: today }
 }
+
+export function isDateRangePresetActive(
+  preset: DateRangePreset,
+  from: string,
+  through: string,
+  today = localDateKey(),
+): boolean {
+  if (!from || !through) return false
+  const range = getDateRangePreset(preset, today)
+  return from === range.from && through === range.through
+}
+
 function isValidDateKey(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const [year, month, day] = value.split('-').map(Number)

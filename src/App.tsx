@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import {
   getSummaryStats,
   getDateRangePreset,
+  isDateRangePresetActive,
   getSessionListSummary,
   getWeeklyActivityLabel,
   copySessionAsDraft,
@@ -418,10 +419,23 @@ function App() {
               <option value="titleDesc">Title Z–A</option>
             </select>
             <div className="date-presets" role="group" aria-label="Date range shortcuts">
-              <button type="button" onClick={() => applyDatePreset('today')}>Today</button>
-              <button type="button" onClick={() => applyDatePreset('last7Days')}>7 days</button>
-              <button type="button" onClick={() => applyDatePreset('last30Days')}>30 days</button>
-              <button type="button" onClick={() => applyDatePreset('thisWeek')}>This week</button>
+              {([
+                ['today', 'Today'],
+                ['last7Days', '7 days'],
+                ['last30Days', '30 days'],
+                ['thisWeek', 'This week'],
+              ] as const).map(([preset, label]) => {
+                const active = isDateRangePresetActive(preset, fromDate, throughDate, today)
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={active ? 'active' : ''}
+                    aria-pressed={active}
+                    onClick={() => applyDatePreset(preset)}
+                  >{label}</button>
+                )
+              })}
             </div>
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
             <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>

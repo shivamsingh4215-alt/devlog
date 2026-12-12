@@ -11,7 +11,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Undo an accidental deletion with the Undo button or Ctrl/⌘+Z.
 - See total focus time, active days, a current practice streak, and an accessible seven-day activity chart with daily minutes or session counts.
 - Review this week’s session and focus-minute totals by topic (Monday through today).
-- Search with Ctrl/⌘+K, filter by topic or inclusive date range (with Today, 7 days, 30 days, and This week shortcuts), clear filters together, sort by date, duration, or title, and see matching session totals.
+- Search with Ctrl/⌘+K, filter by topic or inclusive date range (with Today, 7 days, 30 days, and This week shortcuts that mark the selected range), clear filters together, sort by date, duration, or title, and see matching session totals.
 - Keep entries between visits with browser local storage; older saved journals are migrated to the current version when opened.
 - Download a versioned JSON backup or spreadsheet-friendly UTF-8 CSV of all saved sessions, including when the list is filtered.
 - Import a Devlog JSON backup after validating every session; new IDs are added while existing entries are kept.

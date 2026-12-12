@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
   getDateRangePreset,
+  isDateRangePresetActive,
   getSessionListSummary,
   copySessionAsDraft,
   getSessionSaveMessage,
@@ -172,6 +173,12 @@ describe('date range shortcuts', () => {
     expect(getDateRangePreset('last30Days', '2026-12-10')).toEqual({ from: '2026-11-11', through: '2026-12-10' })
     expect(getDateRangePreset('thisWeek', '2026-12-10')).toEqual({ from: '2026-12-07', through: '2026-12-10' })
     expect(getDateRangePreset('thisWeek', '2026-12-01')).toEqual({ from: '2026-11-30', through: '2026-12-01' })
+  })
+
+  it('marks only an exactly matching shortcut as active', () => {
+    expect(isDateRangePresetActive('last7Days', '2026-12-04', '2026-12-10', '2026-12-10')).toBe(true)
+    expect(isDateRangePresetActive('last7Days', '2026-12-03', '2026-12-10', '2026-12-10')).toBe(false)
+    expect(isDateRangePresetActive('today', '', '', '2026-12-10')).toBe(false)
   })
 })
 
