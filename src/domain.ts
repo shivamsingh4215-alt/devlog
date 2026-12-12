@@ -73,6 +73,14 @@ export function validateSession(draft: SessionDraft, today = localDateKey()): st
   return ''
 }
 
+export function getGithubRepositoryUrl(repository: string): string | null {
+  const trimmed = repository.trim()
+  const match = /^([A-Za-z0-9](?:[A-Za-z0-9-]{0,37})\/[A-Za-z0-9._-]+)$/.exec(trimmed)
+  if (!match || match[1].split('/')[1] === '.' || match[1].split('/')[1] === '..') return null
+  const [owner, name] = match[1].split('/')
+  return `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

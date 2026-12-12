@@ -125,6 +125,8 @@
 .session-notes { margin: 5px 0 0; color: #8e9489; font-size: 10px; overflow-wrap: anywhere; }
 .session-meta { margin-top: 7px; display: flex; gap: 13px; color: #70766c; font: 9px 'DM Mono', monospace; }
 .session-meta span { min-width: 0; overflow-wrap: anywhere; }
+.repository-link { color: #a6bf7b; text-decoration: none; }
+.repository-link:hover, .repository-link:focus-visible { color: #c7ef60; text-decoration: underline; }
 .session-minutes { color: #dce1d4; font: 600 12px 'Manrope', sans-serif; white-space: nowrap; }
 .session-minutes span { color: #7e847a; font: 400 9px 'DM Sans', sans-serif; }
 .session-actions { display: flex; align-items: center; gap: 4px; }

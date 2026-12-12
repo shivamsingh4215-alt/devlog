@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
   getDateRangePreset,
+  getGithubRepositoryUrl,
   isDateRangePresetActive,
   getSessionListSummary,
   getBackupImportMessage,
@@ -37,6 +38,15 @@ const session = (overrides: Partial<CodingSession> = {}): CodingSession => ({
   notes: 'Practised flexbox and spacing.',
   repository: 'shivam/site',
   ...overrides,
+})
+
+describe('repository links', () => {
+  it('links valid owner/repository names only to GitHub', () => {
+    expect(getGithubRepositoryUrl('shivam/devlog')).toBe('https://github.com/shivam/devlog')
+    expect(getGithubRepositoryUrl('owner/repo name')).toBeNull()
+    expect(getGithubRepositoryUrl('https://example.com/repo')).toBeNull()
+    expect(getGithubRepositoryUrl('owner/..')).toBeNull()
+  })
 })
 
 describe('session validation', () => {

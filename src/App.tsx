@@ -7,6 +7,7 @@ import {
   getSessionListSummary,
   getBackupImportMessage,
   getWeeklyActivityLabel,
+  getGithubRepositoryUrl,
   copySessionAsDraft,
   getSessionSaveMessage,
   localDateKey,
@@ -457,7 +458,9 @@ function App() {
                 <span className={`topic-mark topic-${session.topic.toLowerCase().replaceAll(' ', '-')}`} />
                 <div className="session-main"><div className="session-title-row"><h3>{session.title}</h3><span className="session-topic">{session.topic}</span></div>
                   {session.notes && <p className="session-notes">{session.notes}</p>}
-                  <div className="session-meta">{session.repository && <span>⌘ {session.repository}</span>}<span>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${session.date}T12:00:00`))}</span></div>
+                  <div className="session-meta">{session.repository && <span>⌘ {getGithubRepositoryUrl(session.repository)
+                    ? <a className="repository-link" href={getGithubRepositoryUrl(session.repository)!} target="_blank" rel="noopener noreferrer">{session.repository}</a>
+                    : session.repository}</span>}<span>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${session.date}T12:00:00`))}</span></div>
                 </div>
                 <strong className="session-minutes">{session.minutes}<span> min</span></strong>
                 <div className="session-actions">
