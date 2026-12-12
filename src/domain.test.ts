@@ -173,6 +173,8 @@ describe('date range shortcuts', () => {
     expect(getDateRangePreset('last30Days', '2026-12-10')).toEqual({ from: '2026-11-11', through: '2026-12-10' })
     expect(getDateRangePreset('thisWeek', '2026-12-10')).toEqual({ from: '2026-12-07', through: '2026-12-10' })
     expect(getDateRangePreset('thisWeek', '2026-12-01')).toEqual({ from: '2026-11-30', through: '2026-12-01' })
+    expect(getDateRangePreset('thisMonth', '2026-12-12')).toEqual({ from: '2026-12-01', through: '2026-12-12' })
+    expect(getDateRangePreset('thisMonth', '2027-01-01')).toEqual({ from: '2027-01-01', through: '2027-01-01' })
   })
 
   it('marks only an exactly matching shortcut as active', () => {

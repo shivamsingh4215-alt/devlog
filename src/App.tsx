@@ -423,6 +423,7 @@ function App() {
                 ['today', 'Today'],
                 ['last7Days', '7 days'],
                 ['last30Days', '30 days'],
+                ['thisMonth', 'This month'],
                 ['thisWeek', 'This week'],
               ] as const).map(([preset, label]) => {
                 const active = isDateRangePresetActive(preset, fromDate, throughDate, today)
