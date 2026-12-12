@@ -230,8 +230,9 @@ describe('session storage and filtering', () => {
     expect(parseStoredJournal(JSON.parse(serializeStoredJournal(entries)))).toEqual({ sessions: entries, needsMigration: false })
   })
 
-  it('ignores malformed or future records when restoring saved sessions', () => {
+  it('ignores malformed, future, and duplicate-ID records when restoring saved sessions', () => {
     expect(parseStoredSessions([session(), { id: 'broken' }, session({ id: 'later', date: '2099-01-01' })])).toEqual([session()])
+    expect(parseStoredSessions([session(), session({ title: 'Duplicate record' })])).toEqual([session()])
     expect(parseStoredSessions({ nope: true })).toEqual([])
   })
 

@@ -11,7 +11,6 @@ import {
   getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
-  parseStoredJournal,
   parseCurrentJournal,
   serializeStoredJournal,
   parseSessionBackup,

@@ -79,6 +79,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function parseStoredSessions(value: unknown): CodingSession[] {
   if (!Array.isArray(value)) return []
+  const ids = new Set<string>()
   return value.filter((item): item is CodingSession => {
     if (!isRecord(item)) return false
     const candidate: SessionDraft = {
@@ -89,7 +90,10 @@ export function parseStoredSessions(value: unknown): CodingSession[] {
       notes: typeof item.notes === 'string' ? item.notes : '',
       repository: typeof item.repository === 'string' ? item.repository : '',
     }
-    return typeof item.id === 'string' && item.id.length > 0 && validateSession(candidate) === ''
+    if (typeof item.id !== 'string' || item.id.length === 0 || validateSession(candidate) !== '') return false
+    if (ids.has(item.id)) return false
+    ids.add(item.id)
+    return true
   }) as CodingSession[]
 }
 
