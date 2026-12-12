@@ -282,6 +282,16 @@ export function serializeSessionsCsv(sessions: CodingSession[]): string {
   ]
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
 }
+export function getBackupImportMessage(imported: number, skippedDuplicates: number): string {
+  const importedLabel = imported > 0
+    ? `Imported ${imported} ${imported === 1 ? 'session' : 'sessions'}`
+    : 'No new sessions imported'
+  const skippedLabel = skippedDuplicates > 0
+    ? `; skipped ${skippedDuplicates} duplicate ${skippedDuplicates === 1 ? 'session' : 'sessions'}`
+    : ''
+  return `${importedLabel}${skippedLabel}; existing sessions were kept.`
+}
+
 export type SessionBackup = {
   format: 'devlog-backup'
   version: 1

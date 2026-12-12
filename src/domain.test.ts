@@ -4,6 +4,7 @@ import {
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
+  getBackupImportMessage,
   copySessionAsDraft,
   getSessionSaveMessage,
   getCurrentStreak,
@@ -112,6 +113,14 @@ describe('CSV session export', () => {
     expect(csv).toContain("\"'=SUM(A1:A2)\"")
     expect(csv).toContain('"Said ""hello""\nnext"')
     expect(csv.startsWith('\uFEFF"Title","Topic","Minutes","Date","Notes","Repository"\r\n')).toBe(true)
+  })
+})
+
+describe('backup import feedback', () => {
+  it('reports imported and duplicate session counts clearly', () => {
+    expect(getBackupImportMessage(2, 1)).toBe('Imported 2 sessions; skipped 1 duplicate session; existing sessions were kept.')
+    expect(getBackupImportMessage(0, 2)).toBe('No new sessions imported; skipped 2 duplicate sessions; existing sessions were kept.')
+    expect(getBackupImportMessage(1, 0)).toBe('Imported 1 session; existing sessions were kept.')
   })
 })
 

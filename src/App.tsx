@@ -5,6 +5,7 @@ import {
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
+  getBackupImportMessage,
   getWeeklyActivityLabel,
   copySessionAsDraft,
   getSessionSaveMessage,
@@ -225,9 +226,7 @@ function App() {
         setBackupMessage('Your browser could not save the imported sessions. Check available storage and try again.')
         return
       }
-      setBackupMessage(additions.length
-        ? `Imported ${additions.length} ${additions.length === 1 ? 'session' : 'sessions'}; existing sessions were kept.`
-        : 'This backup contains no new sessions. Your journal is unchanged.')
+      setBackupMessage(getBackupImportMessage(additions.length, parsed.sessions.length - additions.length))
     } catch {
       setBackupMessage('Could not read this JSON file. Choose a valid Devlog backup and try again.')
     } finally {
