@@ -120,7 +120,7 @@ export function filterSessions(
     .filter((session) => (!fromDate || session.date >= fromDate) && (!throughDate || session.date <= throughDate))
     .filter((session) => {
       if (!normalizedQuery) return true
-      return [session.title, session.topic, session.notes, session.repository]
+      return [session.title, session.topic, session.notes, session.repository, session.date, String(session.minutes)]
         .join(' ')
         .toLocaleLowerCase()
         .includes(normalizedQuery)
