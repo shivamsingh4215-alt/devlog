@@ -152,13 +152,16 @@ export function filterSessions(
     })
     .slice()
     .sort((first, second) => {
-      if (sortOrder === 'newest') return second.date.localeCompare(first.date)
-      if (sortOrder === 'oldest') return first.date.localeCompare(second.date)
-      if (sortOrder === 'titleAsc') return first.title.localeCompare(second.title, undefined, { sensitivity: 'base' })
-      if (sortOrder === 'titleDesc') return second.title.localeCompare(first.title, undefined, { sensitivity: 'base' })
-      return sortOrder === 'longest'
+      const titleOrder = first.title.localeCompare(second.title, undefined, { sensitivity: 'base' })
+      const idOrder = first.id.localeCompare(second.id)
+      if (sortOrder === 'newest') return second.date.localeCompare(first.date) || titleOrder || idOrder
+      if (sortOrder === 'oldest') return first.date.localeCompare(second.date) || titleOrder || idOrder
+      if (sortOrder === 'titleAsc') return titleOrder || second.date.localeCompare(first.date) || idOrder
+      if (sortOrder === 'titleDesc') return -titleOrder || second.date.localeCompare(first.date) || idOrder
+      const durationOrder = sortOrder === 'longest'
         ? second.minutes - first.minutes
         : first.minutes - second.minutes
+      return durationOrder || second.date.localeCompare(first.date) || titleOrder || idOrder
     })
 }
 
