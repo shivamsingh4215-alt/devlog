@@ -292,6 +292,12 @@ export function getBackupImportMessage(imported: number, skippedDuplicates: numb
   return `${importedLabel}${skippedLabel}; existing sessions were kept.`
 }
 
+export const maxSessionBackupBytes = 5 * 1024 * 1024
+
+export function isSessionBackupSizeAllowed(size: number): boolean {
+  return Number.isFinite(size) && size >= 0 && size <= maxSessionBackupBytes
+}
+
 export type SessionBackup = {
   format: 'devlog-backup'
   version: 1

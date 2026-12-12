@@ -14,6 +14,7 @@ import {
   parseStoredJournal,
   serializeStoredJournal,
   parseSessionBackup,
+  isSessionBackupSizeAllowed,
   filterSessions,
   quickDurations,
   restoreSession,
@@ -214,6 +215,11 @@ function App() {
   async function importBackup(file: File | undefined) {
     if (!file) return
     setBackupMessage('')
+    if (!isSessionBackupSizeAllowed(file.size)) {
+      setBackupMessage('Backup files must be 5 MB or smaller.')
+      if (importInput.current) importInput.current.value = ''
+      return
+    }
     try {
       const parsed = parseSessionBackup(JSON.parse(await file.text()), today)
       if (!parsed.ok) {

@@ -16,6 +16,8 @@ import {
   parseStoredJournal,
   serializeStoredJournal,
   parseSessionBackup,
+  isSessionBackupSizeAllowed,
+  maxSessionBackupBytes,
   restoreSession,
   serializeSessionBackup,
   serializeSessionsCsv,
@@ -125,6 +127,13 @@ describe('backup import feedback', () => {
 })
 
 describe('JSON session backups', () => {
+  it('allows files up to 5 MB and rejects oversized or invalid sizes', () => {
+    expect(isSessionBackupSizeAllowed(0)).toBe(true)
+    expect(isSessionBackupSizeAllowed(maxSessionBackupBytes)).toBe(true)
+    expect(isSessionBackupSizeAllowed(maxSessionBackupBytes + 1)).toBe(false)
+    expect(isSessionBackupSizeAllowed(-1)).toBe(false)
+    expect(isSessionBackupSizeAllowed(Number.NaN)).toBe(false)
+  })
   const exportedAt = new Date('2026-12-04T12:30:00.000Z')
 
   it('exports an empty journal with a version and timestamp', () => {
