@@ -59,9 +59,12 @@ describe('session validation', () => {
 
 describe('weekly activity labels', () => {
   it('includes the selected measure and each day value', () => {
-    const week = [{ label: 'Mon', minutes: 30, sessions: 2 }, { label: 'Tue', minutes: 0, sessions: 0 }]
-    expect(getWeeklyActivityLabel(week, 'minutes')).toBe('Coding minutes for the last seven days: Mon 30, Tue 0')
-    expect(getWeeklyActivityLabel(week, 'sessions')).toBe('Coding sessions for the last seven days: Mon 2, Tue 0')
+    const week = [
+      { label: 'Mon', date: '2026-11-30', minutes: 30, sessions: 2 },
+      { label: 'Tue', date: '2026-12-01', minutes: 0, sessions: 0 },
+    ]
+    expect(getWeeklyActivityLabel(week, 'minutes')).toBe('Coding minutes for the last seven days: Mon 2026-11-30: 30, Tue 2026-12-01: 0')
+    expect(getWeeklyActivityLabel(week, 'sessions')).toBe('Coding sessions for the last seven days: Mon 2026-11-30: 2, Tue 2026-12-01: 0')
   })
 })
 

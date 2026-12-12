@@ -224,11 +224,11 @@ export type SummaryStats = {
 }
 
 export function getWeeklyActivityLabel(
-  week: Array<Pick<SummaryStats['week'][number], 'label' | 'minutes' | 'sessions'>> ,
+  week: Array<Pick<SummaryStats['week'][number], 'date' | 'label' | 'minutes' | 'sessions'>> ,
   mode: 'minutes' | 'sessions',
 ): string {
   const unit = mode === 'minutes' ? 'minutes' : 'sessions'
-  const days = week.map((day) => `${day.label} ${day[mode]}`).join(', ')
+  const days = week.map((day) => `${day.label} ${day.date}: ${day[mode]}`).join(', ')
   return `Coding ${unit} for the last seven days: ${days}`
 }
 export function getSummaryStats(sessions: CodingSession[], today = localDateKey()): SummaryStats {
