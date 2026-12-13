@@ -372,6 +372,28 @@ function csvCell(value: string): string {
   return "\"" + safe.replaceAll("\"", "\"\"") + "\""
 }
 
+export function serializeSessionsMarkdown(sessions: CodingSession[], exportedOn = localDateKey()): string {
+  const totalMinutes = sessions.reduce((total, session) => total + session.minutes, 0)
+  const escapeCell = (value: string) => value.replaceAll('|', '\\|').replaceAll('\r', '').replaceAll('\n', '<br>')
+  const rows = [
+    '| Date | Session | Topic | Minutes | Notes | Repository |',
+    '| --- | --- | --- | ---: | --- | --- |',
+    ...sessions.map((session) =>
+      `| ${session.date} | ${escapeCell(session.title)} | ${session.topic} | ${session.minutes} | ${escapeCell(session.notes)} | ${escapeCell(session.repository)} |`,
+    ),
+  ]
+  return [
+    '# Devlog session report',
+    '',
+    `Exported: ${exportedOn}`,
+    `Sessions: ${sessions.length}`,
+    `Focus time: ${formatFocusDuration(totalMinutes)}`,
+    '',
+    ...rows,
+    '',
+  ].join('\n')
+}
+
 export function serializeSessionsCsv(sessions: CodingSession[]): string {
   const rows = [
     ['Title', 'Topic', 'Minutes', 'Date', 'Notes', 'Repository'],

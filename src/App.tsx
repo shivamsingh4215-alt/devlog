@@ -25,6 +25,7 @@ import {
   restoreSession,
   serializeSessionBackup,
   serializeSessionsCsv,
+  serializeSessionsMarkdown,
   topics,
   upsertSession,
   type CodingSession,
@@ -361,6 +362,18 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
+  function exportVisibleMarkdown() {
+    const blob = new Blob([serializeSessionsMarkdown(visibleSessions, today)], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `devlog-session-report-${today}.md`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
   function exportBackup() {
     const blob = new Blob([serializeSessionBackup(sessions)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -544,6 +557,7 @@ function App() {
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
             <button className="export-button" type="button" onClick={exportCsv}>Export CSV</button>
             <button className="export-button" type="button" onClick={exportVisibleCsv}>Export visible CSV</button>
+            <button className="export-button" type="button" onClick={exportVisibleMarkdown}>Export report</button>
             <label className="export-button import-button">Import JSON
               <input ref={importInput} type="file" accept="application/json,.json" aria-label="Import Devlog backup" onChange={(event) => void importBackup(event.target.files?.[0])} />
             </label>

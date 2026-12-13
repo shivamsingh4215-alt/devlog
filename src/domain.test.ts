@@ -27,6 +27,7 @@ import {
   restoreSession,
   serializeSessionBackup,
   serializeSessionsCsv,
+  serializeSessionsMarkdown,
   upsertSession,
   validateSession,
   type CodingSession,
@@ -183,6 +184,21 @@ describe('duration filters', () => {
       .toEqual(['long'])
     expect(filterSessions(sessions, '', 'All', '', '', 'newest', undefined, 29).map((item) => item.id))
       .toEqual(['short'])
+  })
+})
+
+describe('Markdown session export', () => {
+  it('summarizes selected sessions and escapes Markdown table cells', () => {
+    const report = serializeSessionsMarkdown([
+      session({ title: 'Build | polish', notes: 'Line one\nLine two', minutes: 75 }),
+    ], today)
+    expect(report).toContain('Sessions: 1')
+    expect(report).toContain('Focus time: 1h 15m')
+    expect(report).toContain('| 2026-12-01 | Build \\| polish | Frontend | 75 | Line one<br>Line two | shivam/site |')
+  })
+
+  it('exports an empty report with zero totals', () => {
+    expect(serializeSessionsMarkdown([], today)).toContain('Focus time: 0 min')
   })
 })
 
