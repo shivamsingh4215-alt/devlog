@@ -73,6 +73,35 @@ export function validateSession(draft: SessionDraft, today = localDateKey()): st
   return ''
 }
 
+export function parseSessionDraft(value: unknown, today = localDateKey()): SessionDraft | null {
+  if (!isRecord(value)) return null
+  if (
+    typeof value.title !== 'string' ||
+    !topicSet.has(String(value.topic)) ||
+    typeof value.minutes !== 'number' ||
+    !Number.isInteger(value.minutes) ||
+    value.minutes < 1 ||
+    value.minutes > 1440 ||
+    typeof value.date !== 'string' ||
+    !isValidDateKey(value.date) ||
+    value.date > today ||
+    typeof value.notes !== 'string' ||
+    value.notes.length > 500 ||
+    typeof value.repository !== 'string' ||
+    value.repository.length > 80 ||
+    value.title.length > 100
+  ) return null
+
+  return {
+    title: value.title,
+    topic: value.topic as Topic,
+    minutes: value.minutes,
+    date: value.date,
+    notes: value.notes,
+    repository: value.repository,
+  }
+}
+
 export function getGithubRepositoryUrl(repository: string): string | null {
   const trimmed = repository.trim()
   const match = /^([A-Za-z0-9](?:[A-Za-z0-9-]{0,37})\/[A-Za-z0-9._-]+)$/.exec(trimmed)

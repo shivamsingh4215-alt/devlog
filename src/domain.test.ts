@@ -15,6 +15,7 @@ import {
   localDateKey,
   quickDurations,
   parseStoredSessions,
+  parseSessionDraft,
   parseStoredJournal,
   parseCurrentJournal,
   serializeStoredJournal,
@@ -65,6 +66,22 @@ describe('session validation', () => {
     expect(validateSession({ ...session(), date: '2025-02-29' }, today)).toMatch(/valid session date/)
     expect(validateSession({ ...session(), date: '2026-12-02' }, today)).toMatch(/future/)
     expect(validateSession({ ...session(), minutes: 1.5 }, today)).toMatch(/whole number/)
+  })
+})
+
+describe('session draft recovery', () => {
+  it('restores an incomplete but structurally valid draft', () => {
+    const draft = { ...session(), title: '' }
+    delete (draft as Partial<CodingSession>).id
+    expect(parseSessionDraft(draft, today)).toEqual(draft)
+  })
+
+  it('rejects malformed, oversized, and future-dated drafts', () => {
+    const draft = { title: '', topic: 'Frontend', minutes: 30, date: today, notes: '', repository: '' }
+    expect(parseSessionDraft({ ...draft, topic: 'Unknown' }, today)).toBeNull()
+    expect(parseSessionDraft({ ...draft, minutes: 0 }, today)).toBeNull()
+    expect(parseSessionDraft({ ...draft, date: '2026-12-02' }, today)).toBeNull()
+    expect(parseSessionDraft({ ...draft, title: 'x'.repeat(101) }, today)).toBeNull()
   })
 })
 

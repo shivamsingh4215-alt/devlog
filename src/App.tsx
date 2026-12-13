@@ -13,6 +13,7 @@ import {
   getSessionSaveMessage,
   localDateKey,
   parseStoredSessions,
+  parseSessionDraft,
   parseCurrentJournal,
   serializeStoredJournal,
   parseSessionBackup,
@@ -33,6 +34,7 @@ import './App.css'
 
 const STORAGE_KEY = 'devlog.sessions.v2'
 const LEGACY_STORAGE_KEY = 'devlog.sessions.v1'
+const DRAFT_STORAGE_KEY = 'devlog.draft.v1'
 
 type DeletedSession = { session: CodingSession; index: number }
 
@@ -44,6 +46,25 @@ const emptyDraft = (): Omit<CodingSession, 'id'> => ({
   notes: '',
   repository: '',
 })
+
+function readDraft(): Omit<CodingSession, 'id'> {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY)
+    if (!raw) return emptyDraft()
+    const stored: unknown = JSON.parse(raw)
+    if (
+      typeof stored !== 'object' ||
+      stored === null ||
+      Array.isArray(stored) ||
+      !('version' in stored) ||
+      stored.version !== 1 ||
+      !('draft' in stored)
+    ) return emptyDraft()
+    return parseSessionDraft(stored.draft) ?? emptyDraft()
+  } catch {
+    return emptyDraft()
+  }
+}
 
 function readSessions(): CodingSession[] {
   try {
@@ -66,7 +87,8 @@ function readSessions(): CodingSession[] {
 
 function App() {
   const [sessions, setSessions] = useState<CodingSession[]>(readSessions)
-  const [draft, setDraft] = useState(emptyDraft)
+  const [draft, setDraft] = useState(readDraft)
+  const draftBeforeEdit = useRef<Omit<CodingSession, 'id'> | null>(null)
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [throughDate, setThroughDate] = useState('')
@@ -117,6 +139,20 @@ function App() {
     return () => window.removeEventListener('storage', handleStorageChange)
   }, [])
 
+  useEffect(() => {
+    if (editingId) return
+    const blank = emptyDraft()
+    try {
+      if (JSON.stringify(draft) === JSON.stringify(blank)) {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY)
+      } else {
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, draft }))
+      }
+    } catch {
+      // Draft recovery is best-effort; session saving reports storage failures.
+    }
+  }, [draft, editingId])
+
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const visibleSessions = useMemo(
     () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder),
@@ -144,12 +180,16 @@ function App() {
       repository: draft.repository.trim(),
     }
     const saved = saveSessions(upsertSession(sessions, session))
-    setEditingId(null)
-    setDraft(emptyDraft())
-    setFormSuccess(saved ? getSessionSaveMessage(mode) : '')
+    if (saved) {
+      setEditingId(null)
+      setDraft(mode === 'edit' ? draftBeforeEdit.current ?? emptyDraft() : emptyDraft())
+      draftBeforeEdit.current = null
+      setFormSuccess(getSessionSaveMessage(mode))
+    }
   }
 
   function editSession(session: CodingSession) {
+    draftBeforeEdit.current = draft
     setEditingId(session.id)
     setDraft({
       title: session.title,
@@ -174,7 +214,8 @@ function App() {
 
   function cancelEdit() {
     setEditingId(null)
-    setDraft(emptyDraft())
+    setDraft(draftBeforeEdit.current ?? emptyDraft())
+    draftBeforeEdit.current = null
     setFormError('')
     setFormSuccess('')
   }
