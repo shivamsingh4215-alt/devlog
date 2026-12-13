@@ -170,6 +170,22 @@ describe('session summaries', () => {
   })
 })
 
+describe('duration filters', () => {
+  it('includes both duration boundaries and combines them with other filters', () => {
+    const sessions = [
+      session({ id: 'short', minutes: 15 }),
+      session({ id: 'middle', minutes: 30 }),
+      session({ id: 'long', minutes: 60 }),
+    ]
+    expect(filterSessions(sessions, '', 'All', '', '', 'newest', 30, 60).map((item) => item.id))
+      .toEqual(['long', 'middle'])
+    expect(filterSessions(sessions, '', 'All', '', '', 'newest', 31).map((item) => item.id))
+      .toEqual(['long'])
+    expect(filterSessions(sessions, '', 'All', '', '', 'newest', undefined, 29).map((item) => item.id))
+      .toEqual(['short'])
+  })
+})
+
 describe('CSV session export', () => {
   it('escapes quotes and line breaks and neutralizes formula cells', () => {
     const csv = serializeSessionsCsv([session({ title: '=SUM(A1:A2)', notes: 'Said "hello"\nnext' })])

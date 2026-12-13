@@ -167,11 +167,17 @@ export function filterSessions(
   fromDate = '',
   throughDate = '',
   sortOrder: 'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc' = 'newest',
+  minMinutes?: number,
+  maxMinutes?: number,
 ): CodingSession[] {
   const normalizedQuery = query.trim().toLocaleLowerCase()
   return sessions
     .filter((session) => topic === 'All' || session.topic === topic)
     .filter((session) => (!fromDate || session.date >= fromDate) && (!throughDate || session.date <= throughDate))
+    .filter((session) =>
+      (minMinutes === undefined || session.minutes >= minMinutes) &&
+      (maxMinutes === undefined || session.minutes <= maxMinutes),
+    )
     .filter((session) => {
       if (!normalizedQuery) return true
       return [session.title, session.topic, session.notes, session.repository, session.date, String(session.minutes)]

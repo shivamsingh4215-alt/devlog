@@ -105,6 +105,8 @@ function App() {
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [throughDate, setThroughDate] = useState('')
+  const [minMinutes, setMinMinutes] = useState('')
+  const [maxMinutes, setMaxMinutes] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc'>('newest')
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
@@ -177,13 +179,13 @@ function App() {
 
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const visibleSessions = useMemo(
-    () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder),
-    [sessions, query, topicFilter, fromDate, throughDate, sortOrder],
+    () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder, minMinutes ? Number(minMinutes) : undefined, maxMinutes ? Number(maxMinutes) : undefined),
+    [sessions, query, topicFilter, fromDate, throughDate, sortOrder, minMinutes, maxMinutes],
   )
   const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
   const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
   const weeklyGoal = getWeeklyGoalProgress(getCurrentWeekMinutes(sessions, today), weeklyGoalMinutes)
-  const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate)
+  const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate || minMinutes || maxMinutes)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -579,7 +581,9 @@ function App() {
             </div>
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
             <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>
-            {hasActiveFilters && <button className="clear-filter" type="button" onClick={() => { setQuery(''); setTopicFilter('All'); setFromDate(''); setThroughDate('') }}>Clear filters</button>}
+            <label className="date-filter"><span>At least</span><input aria-label="Minimum session duration in minutes" type="number" min={1} max={maxMinutes || 1440} placeholder="min" value={minMinutes} onChange={(event) => setMinMinutes(event.target.value)} /><span>min</span></label>
+            <label className="date-filter"><span>At most</span><input aria-label="Maximum session duration in minutes" type="number" min={minMinutes || 1} max={1440} placeholder="max" value={maxMinutes} onChange={(event) => setMaxMinutes(event.target.value)} /><span>min</span></label>
+            {hasActiveFilters && <button className="clear-filter" type="button" onClick={() => { setQuery(''); setTopicFilter('All'); setFromDate(''); setThroughDate(''); setMinMinutes(''); setMaxMinutes('') }}>Clear filters</button>}
           </div>
         </div>
         {backupMessage && <p className="backup-message" role="status" aria-live="polite">{backupMessage}</p>}
