@@ -201,6 +201,26 @@ export function formatFocusDuration(minutes: number): string {
   return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`
 }
 
+export type WeeklyGoalProgress = {
+  minutes: number
+  goalMinutes: number
+  percent: number
+  remainingMinutes: number
+  reached: boolean
+}
+
+export function getWeeklyGoalProgress(minutes: number, goalMinutes: number): WeeklyGoalProgress | null {
+  if (!Number.isInteger(goalMinutes) || goalMinutes < 1 || goalMinutes > 10080) return null
+  const completedMinutes = Math.max(0, Math.floor(minutes))
+  return {
+    minutes: completedMinutes,
+    goalMinutes,
+    percent: Math.min(100, Math.round((completedMinutes / goalMinutes) * 100)),
+    remainingMinutes: Math.max(0, goalMinutes - completedMinutes),
+    reached: completedMinutes >= goalMinutes,
+  }
+}
+
 export type SessionListSummary = { sessionCount: number; totalMinutes: number }
 
 export function getSessionListSummary(sessions: CodingSession[]): SessionListSummary {

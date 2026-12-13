@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
+  getWeeklyGoalProgress,
   getDateRangePreset,
   getGithubRepositoryUrl,
   isDateRangePresetActive,
@@ -93,6 +94,23 @@ describe('weekly activity labels', () => {
     ]
     expect(getWeeklyActivityLabel(week, 'minutes')).toBe('Coding minutes for the last seven days: Mon 2026-11-30: 30, Tue 2026-12-01: 0')
     expect(getWeeklyActivityLabel(week, 'sessions')).toBe('Coding sessions for the last seven days: Mon 2026-11-30: 2, Tue 2026-12-01: 0')
+  })
+})
+
+describe('weekly goal progress', () => {
+  it('reports remaining minutes and caps progress at the goal', () => {
+    expect(getWeeklyGoalProgress(240, 300)).toEqual({
+      minutes: 240, goalMinutes: 300, percent: 80, remainingMinutes: 60, reached: false,
+    })
+    expect(getWeeklyGoalProgress(360, 300)).toEqual({
+      minutes: 360, goalMinutes: 300, percent: 100, remainingMinutes: 0, reached: true,
+    })
+  })
+
+  it('rejects invalid goals and floors accidental negative totals at zero', () => {
+    expect(getWeeklyGoalProgress(0, 0)).toBeNull()
+    expect(getWeeklyGoalProgress(0, 10081)).toBeNull()
+    expect(getWeeklyGoalProgress(-5, 60)?.minutes).toBe(0)
   })
 })
 

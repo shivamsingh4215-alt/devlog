@@ -56,6 +56,15 @@
 .topic-totals li { display: flex; justify-content: space-between; gap: 8px; color: #b2b8a9; font-size: 10px; }
 .topic-totals li span:last-child { color: #c7ef60; font: 10px 'DM Mono', monospace; white-space: nowrap; }
 .topic-totals p { margin: 0; color: #777d72; font-size: 10px; }
+.weekly-goal { margin-top: 20px; padding-top: 15px; border-top: 1px solid #282b25; }
+.weekly-goal-heading { display: flex; align-items: center; gap: 7px; }
+.weekly-goal-heading h3 { margin: 0 auto 0 0; color: #8f9589; font: 500 9px 'DM Mono', monospace; letter-spacing: 1.2px; }
+.weekly-goal-heading label, .weekly-goal-heading span { color: #858a80; font-size: 9px; }
+.weekly-goal-heading input { width: 64px; min-height: 27px; padding: 3px 6px; border: 1px solid #343831; border-radius: 5px; background: #121410; color: #c7ef60; font: 10px 'DM Mono', monospace; }
+.goal-progress-track { height: 6px; margin-top: 10px; overflow: hidden; border-radius: 4px; background: #282b25; }
+.goal-progress-fill { height: 100%; border-radius: inherit; background: #c7ef60; transition: width .2s ease; }
+.weekly-goal > p { margin: 6px 0 0; color: #92968d; font: 9px 'DM Mono', monospace; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .compact-heading { align-items: center; margin-bottom: 18px; }
 .plus-mark { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #3a4031; border-radius: 8px; color: #c7ef60; font-size: 18px; }
 .entry-panel form { display: flex; flex-direction: column; gap: 7px; }

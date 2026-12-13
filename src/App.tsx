@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
+  getWeeklyGoalProgress,
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
@@ -35,6 +36,7 @@ import './App.css'
 const STORAGE_KEY = 'devlog.sessions.v2'
 const LEGACY_STORAGE_KEY = 'devlog.sessions.v1'
 const DRAFT_STORAGE_KEY = 'devlog.draft.v1'
+const WEEKLY_GOAL_STORAGE_KEY = 'devlog.weeklyGoal.v1'
 
 type DeletedSession = { session: CodingSession; index: number }
 
@@ -66,6 +68,15 @@ function readDraft(): Omit<CodingSession, 'id'> {
   }
 }
 
+function readWeeklyGoal(): number {
+  try {
+    const value = Number(window.localStorage.getItem(WEEKLY_GOAL_STORAGE_KEY))
+    return Number.isInteger(value) && value >= 1 && value <= 10080 ? value : 300
+  } catch {
+    return 300
+  }
+}
+
 function readSessions(): CodingSession[] {
   try {
     const current = window.localStorage.getItem(STORAGE_KEY)
@@ -88,6 +99,7 @@ function readSessions(): CodingSession[] {
 function App() {
   const [sessions, setSessions] = useState<CodingSession[]>(readSessions)
   const [draft, setDraft] = useState(readDraft)
+  const [weeklyGoalMinutes, setWeeklyGoalMinutes] = useState(readWeeklyGoal)
   const draftBeforeEdit = useRef<Omit<CodingSession, 'id'> | null>(null)
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -153,6 +165,15 @@ function App() {
     }
   }, [draft, editingId])
 
+  useEffect(() => {
+    if (!Number.isInteger(weeklyGoalMinutes) || weeklyGoalMinutes < 1 || weeklyGoalMinutes > 10080) return
+    try {
+      window.localStorage.setItem(WEEKLY_GOAL_STORAGE_KEY, String(weeklyGoalMinutes))
+    } catch {
+      // The goal remains available until this page is closed.
+    }
+  }, [weeklyGoalMinutes])
+
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const visibleSessions = useMemo(
     () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder),
@@ -160,6 +181,7 @@ function App() {
   )
   const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
   const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
+  const weeklyGoal = getWeeklyGoalProgress(stats.weekMinutes, weeklyGoalMinutes)
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -430,6 +452,38 @@ function App() {
                 ))}
               </ul>
             ) : <p>No sessions logged yet this week.</p>}
+          </section>
+          <section className="weekly-goal" aria-labelledby="weekly-goal-title">
+            <div className="weekly-goal-heading">
+              <h3 id="weekly-goal-title">WEEKLY FOCUS GOAL</h3>
+              <label htmlFor="weekly-goal-minutes">Goal <span className="visually-hidden">in minutes</span></label>
+              <input
+                id="weekly-goal-minutes"
+                type="number"
+                min={1}
+                max={10080}
+                step={15}
+                value={weeklyGoalMinutes || ''}
+                aria-label="Weekly focus goal in minutes"
+                onChange={(event) => setWeeklyGoalMinutes(Number(event.target.value))}
+              />
+              <span>min</span>
+            </div>
+            {weeklyGoal && (
+              <>
+                <div
+                  className="goal-progress-track"
+                  role="progressbar"
+                  aria-label="Weekly focus goal progress"
+                  aria-valuemin={0}
+                  aria-valuemax={weeklyGoal.goalMinutes}
+                  aria-valuenow={weeklyGoal.minutes}
+                ><div className="goal-progress-fill" style={{ width: `${weeklyGoal.percent}%` }} /></div>
+                <p aria-live="polite">{weeklyGoal.reached
+                  ? `Goal reached: ${weeklyGoal.minutes} of ${weeklyGoal.goalMinutes} minutes.`
+                  : `${weeklyGoal.remainingMinutes} minutes left · ${weeklyGoal.minutes} of ${weeklyGoal.goalMinutes} completed.`}</p>
+              </>
+            )}
           </section>
         </div>
 
