@@ -95,6 +95,28 @@ function App() {
     }
   }, [])
 
+  useEffect(() => {
+    function handleStorageChange(event: StorageEvent) {
+      if (event.key !== STORAGE_KEY && event.key !== null) return
+      if (event.key === null) {
+        setSessions([])
+        setDeletedSession(null)
+        setDeleteMessage('')
+        return
+      }
+
+      const latestSessions = parseCurrentJournal(event.newValue)
+      if (latestSessions !== null) {
+        setSessions(latestSessions)
+        setDeletedSession(null)
+        setDeleteMessage('')
+      }
+    }
+
+    window.addEventListener('storage', handleStorageChange)
+    return () => window.removeEventListener('storage', handleStorageChange)
+  }, [])
+
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const visibleSessions = useMemo(
     () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder),
