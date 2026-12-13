@@ -283,6 +283,18 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
+  function exportVisibleCsv() {
+    const blob = new Blob([serializeSessionsCsv(visibleSessions)], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `devlog-visible-sessions-${today}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
   function exportBackup() {
     const blob = new Blob([serializeSessionBackup(sessions)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -433,6 +445,7 @@ function App() {
           <div className="filters">
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
             <button className="export-button" type="button" onClick={exportCsv}>Export CSV</button>
+            <button className="export-button" type="button" onClick={exportVisibleCsv}>Export visible CSV</button>
             <label className="export-button import-button">Import JSON
               <input ref={importInput} type="file" accept="application/json,.json" aria-label="Import Devlog backup" onChange={(event) => void importBackup(event.target.files?.[0])} />
             </label>
