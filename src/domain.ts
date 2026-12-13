@@ -266,6 +266,10 @@ export function getSessionSaveMessage(mode: 'create' | 'edit'): string {
   return mode === 'edit' ? 'Session updated.' : 'Session saved.'
 }
 
+export function shiftDateKey(dateKey: string, offsetDays: number): string {
+  return new Date((utcDayNumber(dateKey) + offsetDays) * 86_400_000).toISOString().slice(0, 10)
+}
+
 function utcDayNumber(dateKey: string): number {
   const [year, month, day] = dateKey.split('-').map(Number)
   return Date.UTC(year, month - 1, day) / 86_400_000

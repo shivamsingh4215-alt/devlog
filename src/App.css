@@ -38,6 +38,12 @@
 .panel-heading .eyebrow { margin-bottom: 7px; }
 .panel h2, .sessions-heading h2 { margin: 0; color: #eff0e9; font: 600 20px 'Manrope', sans-serif; letter-spacing: -.5px; }
 .chart-controls { display: flex; gap: 3px; padding: 3px; border: 1px solid #30342d; border-radius: 7px; background: #121410; }
+.chart-heading-controls { display: flex; align-items: center; gap: 6px; }
+.chart-period-controls { display: flex; gap: 3px; }
+.chart-period-controls button { width: 25px; height: 25px; border: 1px solid #30342d; border-radius: 5px; background: #121410; color: #a9afa2; cursor: pointer; }
+.chart-period-controls button:hover:not(:disabled), .chart-period-controls button:focus-visible { border-color: #879d5d; color: #c7ef60; outline: none; }
+.chart-period-controls button:disabled { color: #50554b; cursor: default; }
+
 .chart-mode { padding: 5px 8px; border: 0; border-radius: 4px; background: transparent; color: #878d80; font-size: 10px; cursor: pointer; }
 .chart-mode:hover, .chart-mode:focus-visible { color: #e7e9e2; outline: 1px solid #697458; }
 .chart-mode.active { background: #c7ef6017; color: #c7ef60; }

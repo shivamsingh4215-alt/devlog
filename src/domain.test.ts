@@ -3,6 +3,7 @@ import {
   filterSessions,
   getWeeklyGoalProgress,
   getCurrentWeekMinutes,
+  shiftDateKey,
   getDateRangePreset,
   getGithubRepositoryUrl,
   isDateRangePresetActive,
@@ -85,6 +86,14 @@ describe('session draft recovery', () => {
     expect(parseSessionDraft({ ...draft, minutes: 0 }, today)).toBeNull()
     expect(parseSessionDraft({ ...draft, date: '2026-12-02' }, today)).toBeNull()
     expect(parseSessionDraft({ ...draft, title: 'x'.repeat(101) }, today)).toBeNull()
+  })
+})
+
+describe('date shifting', () => {
+  it('moves date keys across month, leap-day, and year boundaries', () => {
+    expect(shiftDateKey('2026-12-14', -7)).toBe('2026-12-07')
+    expect(shiftDateKey('2024-03-01', -1)).toBe('2024-02-29')
+    expect(shiftDateKey('2026-12-31', 1)).toBe('2027-01-01')
   })
 })
 

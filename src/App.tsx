@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import {
   getSummaryStats,
   getWeeklyGoalProgress,
+  shiftDateKey,
   getCurrentWeekMinutes,
   getDateRangePreset,
   isDateRangePresetActive,
@@ -111,6 +112,7 @@ function App() {
   const [maxMinutes, setMaxMinutes] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc'>('newest')
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
+  const [chartPeriodOffset, setChartPeriodOffset] = useState(0)
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
   const [formSuccess, setFormSuccess] = useState('')
@@ -181,12 +183,30 @@ function App() {
   }, [weeklyGoalMinutes])
 
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
+  const chartEndDate = shiftDateKey(today, chartPeriodOffset * 7)
+  const chartStats = useMemo(() => getSummaryStats(sessions, chartEndDate), [sessions, chartEndDate])
+  const chartStartDate = chartStats.week[0].date
+  const chartFinalDate = chartStats.week[chartStats.week.length - 1].date
+  const chartTopicTotals = useMemo(() => topics
+    .map((topic) => {
+      const matchingSessions = sessions.filter((session) =>
+        session.topic === topic && session.date >= chartStartDate && session.date <= chartFinalDate,
+      )
+      return {
+        topic,
+        minutes: matchingSessions.reduce((total, session) => total + session.minutes, 0),
+        sessions: matchingSessions.length,
+      }
+    })
+    .filter((total) => total.sessions > 0),
+  [sessions, chartStartDate, chartFinalDate])
+  const canShowEarlierWeek = sessions.some((session) => session.date < chartStartDate)
   const visibleSessions = useMemo(
     () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder, minMinutes ? Number(minMinutes) : undefined, maxMinutes ? Number(maxMinutes) : undefined),
     [sessions, query, topicFilter, fromDate, throughDate, sortOrder, minMinutes, maxMinutes],
   )
   const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
-  const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
+  const chartMaximum = Math.max(1, ...chartStats.week.map((day) => day[chartMode]))
   const weeklyGoal = getWeeklyGoalProgress(getCurrentWeekMinutes(sessions, today), weeklyGoalMinutes)
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate || minMinutes || maxMinutes)
 
@@ -456,14 +476,20 @@ function App() {
       <section className="workspace-grid">
         <div className="activity-panel panel">
           <div className="panel-heading">
-            <div><p className="eyebrow">THE LAST SEVEN DAYS</p><h2>Your activity</h2></div>
-            <div className="chart-controls" role="group" aria-label="Activity chart measure">
+            <div><p className="eyebrow">{chartStartDate} – {chartFinalDate}</p><h2>Your activity</h2></div>
+            <div className="chart-heading-controls">
+              <div className="chart-period-controls" role="group" aria-label="Activity date range">
+                <button type="button" aria-label="Show previous seven days" onClick={() => setChartPeriodOffset((offset) => offset - 1)} disabled={!canShowEarlierWeek}>←</button>
+                <button type="button" aria-label="Show next seven days" onClick={() => setChartPeriodOffset((offset) => offset + 1)} disabled={chartPeriodOffset === 0}>→</button>
+              </div>
+              <div className="chart-controls" role="group" aria-label="Activity chart measure">
             <button type="button" className={chartMode === 'minutes' ? 'chart-mode active' : 'chart-mode'} aria-pressed={chartMode === 'minutes'} onClick={() => setChartMode('minutes')}>Minutes</button>
             <button type="button" className={chartMode === 'sessions' ? 'chart-mode active' : 'chart-mode'} aria-pressed={chartMode === 'sessions'} onClick={() => setChartMode('sessions')}>Sessions</button>
+              </div>
+            </div>
           </div>
-          </div>
-          <div className="chart" role="img" aria-label={getWeeklyActivityLabel(stats.week, chartMode)}>
-            {stats.week.map((day) => {
+          <div className="chart" role="img" aria-label={getWeeklyActivityLabel(chartStats.week, chartMode)}>
+            {chartStats.week.map((day) => {
               const value = day[chartMode]
               const height = value ? Math.max(12, Math.round((value / chartMaximum) * 100)) : 4
               return (
@@ -476,12 +502,12 @@ function App() {
               )
             })}
           </div>
-          <div className="chart-footer"><span>Consistency beats intensity.</span><span>{chartMode === 'minutes' ? `${stats.weekMinutes} min` : `${stats.weekSessions} ${stats.weekSessions === 1 ? 'session' : 'sessions'}`} this week</span></div>
+          <div className="chart-footer"><span>Consistency beats intensity.</span><span>{chartMode === 'minutes' ? `${chartStats.weekMinutes} min` : `${chartStats.weekSessions} ${chartStats.weekSessions === 1 ? 'session' : 'sessions'}`} in this period</span></div>
           <section className="topic-totals" aria-labelledby="topic-totals-title">
-            <h3 id="topic-totals-title">THIS WEEK BY TOPIC</h3>
-            {stats.topicTotalsThisWeek.length ? (
+            <h3 id="topic-totals-title">TOPICS IN THIS PERIOD</h3>
+            {chartTopicTotals.length ? (
               <ul>
-                {stats.topicTotalsThisWeek.map((total) => (
+                {chartTopicTotals.map((total) => (
                   <li key={total.topic}>
                     <span>{total.topic}</span>
                     <span>{total.minutes} min · {total.sessions} {total.sessions === 1 ? 'session' : 'sessions'}</span>
