@@ -41,6 +41,7 @@ const DRAFT_STORAGE_KEY = 'devlog.draft.v1'
 const WEEKLY_GOAL_STORAGE_KEY = 'devlog.weeklyGoal.v1'
 
 type DeletedSession = { session: CodingSession; index: number }
+type ImportPreview = { additions: CodingSession[]; skippedDuplicates: number }
 
 const emptyDraft = (): Omit<CodingSession, 'id'> => ({
   title: '',
@@ -117,6 +118,7 @@ function App() {
   const [deletedSession, setDeletedSession] = useState<DeletedSession | null>(null)
   const [deleteMessage, setDeleteMessage] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
+  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const today = localDateKey()
@@ -307,6 +309,7 @@ function App() {
   async function importBackup(file: File | undefined) {
     if (!file) return
     setBackupMessage('')
+    setImportPreview(null)
     if (!isSessionBackupSizeAllowed(file.size)) {
       setBackupMessage('Backup files must be 5 MB or smaller.')
       if (importInput.current) importInput.current.value = ''
@@ -320,16 +323,34 @@ function App() {
       }
       const existingIds = new Set(sessions.map((session) => session.id))
       const additions = parsed.sessions.filter((session) => !existingIds.has(session.id))
-      if (!saveSessions([...additions, ...sessions])) {
-        setBackupMessage('Your browser could not save the imported sessions. Check available storage and try again.')
+      if (additions.length === 0) {
+        setBackupMessage(getBackupImportMessage(0, parsed.sessions.length))
         return
       }
-      setBackupMessage(getBackupImportMessage(additions.length, parsed.sessions.length - additions.length))
+      setImportPreview({
+        additions,
+        skippedDuplicates: parsed.sessions.length - additions.length,
+      })
     } catch {
       setBackupMessage('Could not read this JSON file. Choose a valid Devlog backup and try again.')
     } finally {
       if (importInput.current) importInput.current.value = ''
     }
+  }
+
+  function confirmImport() {
+    if (!importPreview) return
+    if (!saveSessions([...importPreview.additions, ...sessions])) {
+      setBackupMessage('Your browser could not save the imported sessions. Check available storage and try again.')
+      return
+    }
+    setBackupMessage(getBackupImportMessage(importPreview.additions.length, importPreview.skippedDuplicates))
+    setImportPreview(null)
+  }
+
+  function cancelImport() {
+    setImportPreview(null)
+    setBackupMessage('Import cancelled.')
   }
 
   function applyDatePreset(preset: DateRangePreset) {
@@ -601,6 +622,13 @@ function App() {
           </div>
         </div>
         {backupMessage && <p className="backup-message" role="status" aria-live="polite">{backupMessage}</p>}
+        {importPreview && (
+          <div className="import-preview" role="group" aria-label="Review backup import">
+            <p>Ready to import {importPreview.additions.length} new {importPreview.additions.length === 1 ? 'session' : 'sessions'}{importPreview.skippedDuplicates > 0 ? `; ${importPreview.skippedDuplicates} duplicate ${importPreview.skippedDuplicates === 1 ? 'ID will' : 'IDs will'} be skipped` : ''}.</p>
+            <button type="button" className="export-button" onClick={confirmImport}>Import sessions</button>
+            <button type="button" className="cancel-button" onClick={cancelImport}>Cancel</button>
+          </div>
+        )}
         {visibleSessions.length ? (
           <ul className="session-list">
             {visibleSessions.map((session) => (
