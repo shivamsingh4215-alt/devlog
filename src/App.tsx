@@ -654,7 +654,7 @@ function App() {
 
       <section className="sessions-section" aria-labelledby="sessions-title">
         <div className="sessions-heading">
-          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2><p className="session-summary">Showing {visibleSummary.sessionCount} of {sessions.length} sessions · {formatFocusDuration(visibleSummary.totalMinutes)} total focus time</p></div>
+          <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2><p className="session-summary" role="status" aria-live="polite">Showing {visibleSummary.sessionCount} of {sessions.length} sessions · {formatFocusDuration(visibleSummary.totalMinutes)} total focus time</p></div>
           <div className="filters">
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
             <button className="export-button" type="button" onClick={exportCsv}>Export CSV</button>
@@ -714,12 +714,12 @@ function App() {
           <ul className="session-list">
             {visibleSessions.map((session) => (
               <li className="session-item" key={session.id}>
-                <span className={`topic-mark topic-${session.topic.toLowerCase().replaceAll(' ', '-')}`} />
+                <span className={`topic-mark topic-${session.topic.toLowerCase().replaceAll(' ', '-')}`} aria-hidden="true" />
                 <div className="session-main"><div className="session-title-row"><h3>{session.title}</h3><span className="session-topic">{session.topic}</span></div>
                   {session.notes && <p className="session-notes">{session.notes}</p>}
                   <div className="session-meta">{session.repository && <span>⌘ {getGithubRepositoryUrl(session.repository)
                     ? <a className="repository-link" href={getGithubRepositoryUrl(session.repository)!} target="_blank" rel="noopener noreferrer">{session.repository}</a>
-                    : session.repository}</span>}<span>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${session.date}T12:00:00`))}</span></div>
+                    : session.repository}</span>}<time dateTime={session.date}>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${session.date}T12:00:00`))}</time></div>
                 </div>
                 <strong className="session-minutes">{session.minutes}<span> min</span></strong>
                 <div className="session-actions">

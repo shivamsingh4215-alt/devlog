@@ -143,7 +143,7 @@
 .session-topic { padding: 3px 7px; border-radius: 20px; background: #a8d44c18; color: #b7d978; font-size: 9px; white-space: nowrap; }
 .session-notes { margin: 5px 0 0; color: #8e9489; font-size: 10px; overflow-wrap: anywhere; }
 .session-meta { margin-top: 7px; display: flex; gap: 13px; color: #70766c; font: 9px 'DM Mono', monospace; }
-.session-meta span { min-width: 0; overflow-wrap: anywhere; }
+.session-meta span, .session-meta time { min-width: 0; overflow-wrap: anywhere; }
 .repository-link { color: #a6bf7b; text-decoration: none; }
 .repository-link:hover, .repository-link:focus-visible { color: #c7ef60; text-decoration: underline; }
 .session-minutes { color: #dce1d4; font: 600 12px 'Manrope', sans-serif; white-space: nowrap; }

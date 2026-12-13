@@ -16,7 +16,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Download a versioned JSON backup or spreadsheet-friendly UTF-8 CSV of all saved sessions, even while the list is filtered; export a separate CSV of the currently visible, filtered sessions when needed.
 - Preview a Devlog JSON backup up to 5 MB after validating every session; confirm before importing new IDs, while existing entries are kept.
 - Validate dates and durations, and ignore malformed saved records when loading.
-- Use a responsive dashboard on desktop and mobile.
+- Use a responsive dashboard on desktop and mobile with accessible status updates for changing session filters.
 
 ## Run locally
 
