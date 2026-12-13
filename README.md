@@ -10,7 +10,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Edit a saved session without creating a duplicate entry, or copy one into a new draft for today.
 - Undo an accidental deletion with the Undo button or Ctrl/⌘+Z.
 - See total focus time, active days, a current practice streak, and an accessible seven-day activity chart with daily minutes or session counts.
-- Review this week’s session and focus-minute totals by topic (Monday through today), and track progress against an adjustable weekly focus-minute goal.
+- Review this week’s session and focus-minute totals by topic (Monday through today), and track progress against adjustable weekly focus-minute and active-day goals.
 - Search titles, notes, repositories, dates, or minutes with Ctrl/⌘+K, filter by topic, inclusive date range (with Today, 7 days, 30 days, This month, and This week shortcuts that mark the selected range), and duration range, clear filters together, sort by date, duration, or title, and see matching session totals with focus time formatted in hours and minutes.
 - Keep entries between visits with browser local storage; changes appear in other open tabs on the same browser, unfinished new-session drafts recover after a refresh, and older saved journals are migrated to the current version when opened.
 - Download a versioned JSON backup or spreadsheet-friendly UTF-8 CSV of all saved sessions, even while the list is filtered; export a separate CSV of the currently visible, filtered sessions when needed.
@@ -41,7 +41,7 @@ A day counts when at least one valid session exists for that local calendar date
 
 ## Privacy and storage
 
-Journal entries sync between open tabs on the same browser. Unfinished new-session drafts and the weekly focus goal stay in local storage and are recovered on reload; none of this data syncs across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
+Journal entries sync between open tabs on the same browser. Unfinished new-session drafts and weekly goals stay in local storage and are recovered on reload; none of this data syncs across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
 
 ## Next steps
 

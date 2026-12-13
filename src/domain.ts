@@ -214,6 +214,15 @@ export function getCurrentWeekMinutes(sessions: CodingSession[], today = localDa
     .reduce((total, session) => total + session.minutes, 0)
 }
 
+export function getCurrentWeekActiveDays(sessions: CodingSession[], today = localDateKey()): number {
+  const range = getDateRangePreset('thisWeek', today)
+  return new Set(
+    sessions
+      .map((session) => session.date)
+      .filter((date) => date >= range.from && date <= range.through),
+  ).size
+}
+
 export type WeeklyGoalProgress = {
   minutes: number
   goalMinutes: number

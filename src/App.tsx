@@ -5,6 +5,7 @@ import {
   getWeeklyGoalProgress,
   shiftDateKey,
   getCurrentWeekMinutes,
+  getCurrentWeekActiveDays,
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
@@ -40,6 +41,7 @@ const STORAGE_KEY = 'devlog.sessions.v2'
 const LEGACY_STORAGE_KEY = 'devlog.sessions.v1'
 const DRAFT_STORAGE_KEY = 'devlog.draft.v1'
 const WEEKLY_GOAL_STORAGE_KEY = 'devlog.weeklyGoal.v1'
+const WEEKLY_ACTIVE_DAYS_STORAGE_KEY = 'devlog.weeklyActiveDays.v1'
 
 type DeletedSession = { session: CodingSession; index: number }
 type ImportPreview = { additions: CodingSession[]; skippedDuplicates: number }
@@ -69,6 +71,15 @@ function readDraft(): Omit<CodingSession, 'id'> {
     return parseSessionDraft(stored.draft) ?? emptyDraft()
   } catch {
     return emptyDraft()
+  }
+}
+
+function readWeeklyActiveDayGoal(): number {
+  try {
+    const value = Number(window.localStorage.getItem(WEEKLY_ACTIVE_DAYS_STORAGE_KEY))
+    return Number.isInteger(value) && value >= 1 && value <= 7 ? value : 5
+  } catch {
+    return 5
   }
 }
 
@@ -104,6 +115,7 @@ function App() {
   const [sessions, setSessions] = useState<CodingSession[]>(readSessions)
   const [draft, setDraft] = useState(readDraft)
   const [weeklyGoalMinutes, setWeeklyGoalMinutes] = useState(readWeeklyGoal)
+  const [weeklyActiveDayGoal, setWeeklyActiveDayGoal] = useState(readWeeklyActiveDayGoal)
   const draftBeforeEdit = useRef<Omit<CodingSession, 'id'> | null>(null)
   const [query, setQuery] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -182,6 +194,15 @@ function App() {
     }
   }, [weeklyGoalMinutes])
 
+  useEffect(() => {
+    if (!Number.isInteger(weeklyActiveDayGoal) || weeklyActiveDayGoal < 1 || weeklyActiveDayGoal > 7) return
+    try {
+      window.localStorage.setItem(WEEKLY_ACTIVE_DAYS_STORAGE_KEY, String(weeklyActiveDayGoal))
+    } catch {
+      // The goal remains available until this page is closed.
+    }
+  }, [weeklyActiveDayGoal])
+
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const chartEndDate = shiftDateKey(today, chartPeriodOffset * 7)
   const chartStats = useMemo(() => getSummaryStats(sessions, chartEndDate), [sessions, chartEndDate])
@@ -208,6 +229,7 @@ function App() {
   const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
   const chartMaximum = Math.max(1, ...chartStats.week.map((day) => day[chartMode]))
   const weeklyGoal = getWeeklyGoalProgress(getCurrentWeekMinutes(sessions, today), weeklyGoalMinutes)
+  const weeklyActiveDayProgress = getWeeklyGoalProgress(getCurrentWeekActiveDays(sessions, today), weeklyActiveDayGoal)
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate || minMinutes || maxMinutes)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -546,6 +568,38 @@ function App() {
                 <p aria-live="polite">{weeklyGoal.reached
                   ? `Goal reached: ${weeklyGoal.minutes} of ${weeklyGoal.goalMinutes} minutes.`
                   : `${weeklyGoal.remainingMinutes} minutes left · ${weeklyGoal.minutes} of ${weeklyGoal.goalMinutes} completed.`}</p>
+              </>
+            )}
+          </section>
+          <section className="weekly-goal weekly-day-goal" aria-labelledby="weekly-day-goal-title">
+            <div className="weekly-goal-heading">
+              <h3 id="weekly-day-goal-title">WEEKLY ACTIVE DAYS</h3>
+              <label htmlFor="weekly-day-goal">Goal <span className="visually-hidden">in days</span></label>
+              <input
+                id="weekly-day-goal"
+                type="number"
+                min={1}
+                max={7}
+                step={1}
+                value={weeklyActiveDayGoal || ''}
+                aria-label="Weekly active day goal"
+                onChange={(event) => setWeeklyActiveDayGoal(Number(event.target.value))}
+              />
+              <span>days</span>
+            </div>
+            {weeklyActiveDayProgress && (
+              <>
+                <div
+                  className="goal-progress-track"
+                  role="progressbar"
+                  aria-label="Weekly active day progress"
+                  aria-valuemin={0}
+                  aria-valuemax={weeklyActiveDayProgress.goalMinutes}
+                  aria-valuenow={weeklyActiveDayProgress.minutes}
+                ><div className="goal-progress-fill" style={{ width: `${weeklyActiveDayProgress.percent}%` }} /></div>
+                <p aria-live="polite">{weeklyActiveDayProgress.reached
+                  ? `Goal reached: ${weeklyActiveDayProgress.minutes} of ${weeklyActiveDayProgress.goalMinutes} days.`
+                  : `${weeklyActiveDayProgress.remainingMinutes} days left · ${weeklyActiveDayProgress.minutes} of ${weeklyActiveDayProgress.goalMinutes} completed.`}</p>
               </>
             )}
           </section>

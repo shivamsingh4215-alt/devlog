@@ -3,6 +3,7 @@ import {
   filterSessions,
   getWeeklyGoalProgress,
   getCurrentWeekMinutes,
+  getCurrentWeekActiveDays,
   shiftDateKey,
   getDateRangePreset,
   getGithubRepositoryUrl,
@@ -115,6 +116,17 @@ describe('current week focus minutes', () => {
       session({ id: 'sunday', minutes: 60, date: '2026-11-29' }),
       session({ id: 'future', minutes: 90, date: '2026-12-02' }),
     ], today)).toBe(30)
+  })
+})
+
+describe('current week active days', () => {
+  it('counts distinct dates from Monday through today only', () => {
+    expect(getCurrentWeekActiveDays([
+      session({ id: 'monday-1', date: '2026-11-30' }),
+      session({ id: 'monday-2', date: '2026-11-30' }),
+      session({ id: 'sunday', date: '2026-11-29' }),
+      session({ id: 'future', date: '2026-12-02' }),
+    ], today)).toBe(1)
   })
 })
 
