@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import {
   getSummaryStats,
   getWeeklyGoalProgress,
+  getCurrentWeekMinutes,
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
@@ -181,7 +182,7 @@ function App() {
   )
   const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
   const chartMaximum = Math.max(1, ...stats.week.map((day) => day[chartMode]))
-  const weeklyGoal = getWeeklyGoalProgress(stats.weekMinutes, weeklyGoalMinutes)
+  const weeklyGoal = getWeeklyGoalProgress(getCurrentWeekMinutes(sessions, today), weeklyGoalMinutes)
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

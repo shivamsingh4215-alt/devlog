@@ -41,7 +41,7 @@ A day counts when at least one valid session exists for that local calendar date
 
 ## Privacy and storage
 
-Entries, unfinished new-session drafts, and your weekly focus goal stay in this browser's local storage, sync between open tabs on the same browser, and are not synced across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
+Journal entries sync between open tabs on the same browser. Unfinished new-session drafts and the weekly focus goal stay in local storage and are recovered on reload; none of this data syncs across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
 
 ## Next steps
 

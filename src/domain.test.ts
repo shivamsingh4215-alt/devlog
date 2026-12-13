@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
   getWeeklyGoalProgress,
+  getCurrentWeekMinutes,
   getDateRangePreset,
   getGithubRepositoryUrl,
   isDateRangePresetActive,
@@ -94,6 +95,16 @@ describe('weekly activity labels', () => {
     ]
     expect(getWeeklyActivityLabel(week, 'minutes')).toBe('Coding minutes for the last seven days: Mon 2026-11-30: 30, Tue 2026-12-01: 0')
     expect(getWeeklyActivityLabel(week, 'sessions')).toBe('Coding sessions for the last seven days: Mon 2026-11-30: 2, Tue 2026-12-01: 0')
+  })
+})
+
+describe('current week focus minutes', () => {
+  it('counts from Monday through today and excludes other dates', () => {
+    expect(getCurrentWeekMinutes([
+      session({ id: 'monday', minutes: 30, date: '2026-11-30' }),
+      session({ id: 'sunday', minutes: 60, date: '2026-11-29' }),
+      session({ id: 'future', minutes: 90, date: '2026-12-02' }),
+    ], today)).toBe(30)
   })
 })
 

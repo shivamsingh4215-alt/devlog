@@ -201,6 +201,13 @@ export function formatFocusDuration(minutes: number): string {
   return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`
 }
 
+export function getCurrentWeekMinutes(sessions: CodingSession[], today = localDateKey()): number {
+  const range = getDateRangePreset('thisWeek', today)
+  return sessions
+    .filter((session) => session.date >= range.from && session.date <= range.through)
+    .reduce((total, session) => total + session.minutes, 0)
+}
+
 export type WeeklyGoalProgress = {
   minutes: number
   goalMinutes: number
