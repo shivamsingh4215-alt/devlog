@@ -43,6 +43,8 @@
 .chart-period-controls button { width: 25px; height: 25px; border: 1px solid #30342d; border-radius: 5px; background: #121410; color: #a9afa2; cursor: pointer; }
 .chart-period-controls button:hover:not(:disabled), .chart-period-controls button:focus-visible { border-color: #879d5d; color: #c7ef60; outline: none; }
 .chart-period-controls button:disabled { color: #50554b; cursor: default; }
+.chart-period-controls .chart-current-period { width: auto; padding: 0 7px; color: #c7ef60; font-size: 9px; }
+
 
 .chart-mode { padding: 5px 8px; border: 0; border-radius: 4px; background: transparent; color: #878d80; font-size: 10px; cursor: pointer; }
 .chart-mode:hover, .chart-mode:focus-visible { color: #e7e9e2; outline: 1px solid #697458; }

@@ -481,6 +481,7 @@ function App() {
               <div className="chart-period-controls" role="group" aria-label="Activity date range">
                 <button type="button" aria-label="Show previous seven days" onClick={() => setChartPeriodOffset((offset) => offset - 1)} disabled={!canShowEarlierWeek}>←</button>
                 <button type="button" aria-label="Show next seven days" onClick={() => setChartPeriodOffset((offset) => offset + 1)} disabled={chartPeriodOffset === 0}>→</button>
+                {chartPeriodOffset < 0 && <button type="button" className="chart-current-period" onClick={() => setChartPeriodOffset(0)}>Current</button>}
               </div>
               <div className="chart-controls" role="group" aria-label="Activity chart measure">
             <button type="button" className={chartMode === 'minutes' ? 'chart-mode active' : 'chart-mode'} aria-pressed={chartMode === 'minutes'} onClick={() => setChartMode('minutes')}>Minutes</button>
@@ -514,7 +515,7 @@ function App() {
                   </li>
                 ))}
               </ul>
-            ) : <p>No sessions logged yet this week.</p>}
+            ) : <p>No sessions logged in this date range.</p>}
           </section>
           <section className="weekly-goal" aria-labelledby="weekly-goal-title">
             <div className="weekly-goal-heading">
