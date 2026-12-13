@@ -12,7 +12,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - See total focus time, active days, a current practice streak, and an accessible seven-day activity chart with daily minutes or session counts.
 - Review this week’s session and focus-minute totals by topic (Monday through today).
 - Search titles, notes, repositories, dates, or minutes with Ctrl/⌘+K, filter by topic or inclusive date range (with Today, 7 days, 30 days, This month, and This week shortcuts that mark the selected range), clear filters together, sort by date, duration, or title, and see matching session totals with focus time formatted in hours and minutes.
-- Keep entries between visits with browser local storage; older saved journals are migrated to the current version when opened.
+- Keep entries between visits with browser local storage; changes appear in other open tabs on the same browser, and older saved journals are migrated to the current version when opened.
 - Download a versioned JSON backup or spreadsheet-friendly UTF-8 CSV of all saved sessions, including when the list is filtered.
 - Import a Devlog JSON backup up to 5 MB after validating every session; new IDs are added while existing entries are kept.
 - Validate dates and durations, and ignore malformed saved records when loading.
@@ -41,7 +41,7 @@ A day counts when at least one valid session exists for that local calendar date
 
 ## Privacy and storage
 
-Entries stay in this browser's local storage and are not synced across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
+Entries stay in this browser's local storage, sync between open tabs on the same browser, and are not synced across devices. Clearing this site's browser data removes them. Importing a backup validates the complete file before saving and skips IDs already in your journal, so it never replaces existing entries. This app does not create Git commits or claim that a coding session happened; each entry is a note you add yourself.
 
 ## Next steps
 
