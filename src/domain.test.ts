@@ -11,6 +11,7 @@ import {
   getSessionListSummary,
   formatFocusDuration,
   getBackupImportMessage,
+  getBackupImportPlan,
   copySessionAsDraft,
   getSessionSaveMessage,
   getCurrentStreak,
@@ -229,6 +230,24 @@ describe('CSV session export', () => {
     expect(csv).toContain("\"'=SUM(A1:A2)\"")
     expect(csv).toContain('"Said ""hello""\nnext"')
     expect(csv.startsWith('\uFEFF"Title","Topic","Minutes","Date","Notes","Repository"\r\n')).toBe(true)
+  })
+})
+
+describe('backup import plans', () => {
+  it('rechecks current IDs and skips duplicates while preserving new entries', () => {
+    const incoming = [session({ id: 'already-added' }), session({ id: 'new', title: 'Review graph traversal' })]
+    expect(getBackupImportPlan([session({ id: 'already-added' })], incoming)).toEqual({
+      additions: [incoming[1]],
+      skippedDuplicates: 1,
+    })
+  })
+
+  it('skips duplicate IDs inside the incoming list', () => {
+    const first = session({ id: 'new' })
+    expect(getBackupImportPlan([], [first, first])).toEqual({
+      additions: [first],
+      skippedDuplicates: 1,
+    })
   })
 })
 

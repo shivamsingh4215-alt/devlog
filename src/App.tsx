@@ -11,6 +11,7 @@ import {
   getSessionListSummary,
   formatFocusDuration,
   getBackupImportMessage,
+  getBackupImportPlan,
   getWeeklyActivityLabel,
   getGithubRepositoryUrl,
   copySessionAsDraft,
@@ -363,16 +364,12 @@ function App() {
         setBackupMessage(parsed.error)
         return
       }
-      const existingIds = new Set(sessions.map((session) => session.id))
-      const additions = parsed.sessions.filter((session) => !existingIds.has(session.id))
-      if (additions.length === 0) {
-        setBackupMessage(getBackupImportMessage(0, parsed.sessions.length))
+      const plan = getBackupImportPlan(sessions, parsed.sessions)
+      if (plan.additions.length === 0) {
+        setBackupMessage(getBackupImportMessage(0, plan.skippedDuplicates))
         return
       }
-      setImportPreview({
-        additions,
-        skippedDuplicates: parsed.sessions.length - additions.length,
-      })
+      setImportPreview(plan)
     } catch {
       setBackupMessage('Could not read this JSON file. Choose a valid Devlog backup and try again.')
     } finally {
@@ -382,11 +379,18 @@ function App() {
 
   function confirmImport() {
     if (!importPreview) return
-    if (!saveSessions([...importPreview.additions, ...sessions])) {
+    const latestPlan = getBackupImportPlan(sessions, importPreview.additions)
+    const skippedDuplicates = importPreview.skippedDuplicates + latestPlan.skippedDuplicates
+    if (latestPlan.additions.length === 0) {
+      setBackupMessage(getBackupImportMessage(0, skippedDuplicates))
+      setImportPreview(null)
+      return
+    }
+    if (!saveSessions([...latestPlan.additions, ...sessions])) {
       setBackupMessage('Your browser could not save the imported sessions. Check available storage and try again.')
       return
     }
-    setBackupMessage(getBackupImportMessage(importPreview.additions.length, importPreview.skippedDuplicates))
+    setBackupMessage(getBackupImportMessage(latestPlan.additions.length, skippedDuplicates))
     setImportPreview(null)
   }
 

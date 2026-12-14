@@ -414,6 +414,22 @@ export function serializeSessionsCsv(sessions: CodingSession[]): string {
   ]
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
 }
+export type BackupImportPlan = { additions: CodingSession[]; skippedDuplicates: number }
+
+export function getBackupImportPlan(
+  existing: CodingSession[],
+  incoming: CodingSession[],
+): BackupImportPlan {
+  const knownIds = new Set(existing.map((session) => session.id))
+  const additions: CodingSession[] = []
+  for (const session of incoming) {
+    if (knownIds.has(session.id)) continue
+    knownIds.add(session.id)
+    additions.push(session)
+  }
+  return { additions, skippedDuplicates: incoming.length - additions.length }
+}
+
 export function getBackupImportMessage(imported: number, skippedDuplicates: number): string {
   const importedLabel = imported > 0
     ? `Imported ${imported} ${imported === 1 ? 'session' : 'sessions'}`
