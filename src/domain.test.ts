@@ -325,6 +325,8 @@ describe('date range shortcuts', () => {
     expect(getDateRangePreset('today', '2026-12-10')).toEqual({ from: '2026-12-10', through: '2026-12-10' })
     expect(getDateRangePreset('last7Days', '2026-12-10')).toEqual({ from: '2026-12-04', through: '2026-12-10' })
     expect(getDateRangePreset('last30Days', '2026-12-10')).toEqual({ from: '2026-11-11', through: '2026-12-10' })
+    expect(getDateRangePreset('last90Days', '2026-12-16')).toEqual({ from: '2026-09-18', through: '2026-12-16' })
+    expect(getDateRangePreset('thisYear', '2026-12-16')).toEqual({ from: '2026-01-01', through: '2026-12-16' })
     expect(getDateRangePreset('thisWeek', '2026-12-10')).toEqual({ from: '2026-12-07', through: '2026-12-10' })
     expect(getDateRangePreset('thisWeek', '2026-12-01')).toEqual({ from: '2026-11-30', through: '2026-12-01' })
     expect(getDateRangePreset('thisMonth', '2026-12-12')).toEqual({ from: '2026-12-01', through: '2026-12-12' })

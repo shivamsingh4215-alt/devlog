@@ -23,7 +23,7 @@ export function localDateKey(date = new Date()): string {
   return `${year}-${month}-${day}`
 }
 
-export type DateRangePreset = 'today' | 'last7Days' | 'last30Days' | 'thisMonth' | 'thisWeek'
+export type DateRangePreset = 'today' | 'last7Days' | 'last30Days' | 'last90Days' | 'thisMonth' | 'thisWeek' | 'thisYear'
 export type DateRange = { from: string; through: string }
 
 export function getDateRangePreset(preset: DateRangePreset, today = localDateKey()): DateRange {
@@ -35,6 +35,10 @@ export function getDateRangePreset(preset: DateRangePreset, today = localDateKey
   if (preset === 'last30Days') {
     return { from: new Date((todayNumber - 29) * 86_400_000).toISOString().slice(0, 10), through: today }
   }
+  if (preset === 'last90Days') {
+    return { from: new Date((todayNumber - 89) * 86_400_000).toISOString().slice(0, 10), through: today }
+  }
+  if (preset === 'thisYear') return { from: `${today.slice(0, 4)}-01-01`, through: today }
   if (preset === 'thisMonth') return { from: `${today.slice(0, 7)}-01`, through: today }
   const mondayOffset = (new Date(todayNumber * 86_400_000).getUTCDay() + 6) % 7
   return { from: new Date((todayNumber - mondayOffset) * 86_400_000).toISOString().slice(0, 10), through: today }
