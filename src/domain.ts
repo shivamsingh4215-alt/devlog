@@ -427,7 +427,13 @@ function csvCell(value: string): string {
 
 export function serializeSessionsMarkdown(sessions: CodingSession[], exportedOn = localDateKey()): string {
   const totalMinutes = sessions.reduce((total, session) => total + session.minutes, 0)
-  const escapeCell = (value: string) => value.replaceAll('|', '\\|').replaceAll('\r', '').replaceAll('\n', '<br>')
+  const escapeCell = (value: string) => value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('|', '\\|')
+    .replaceAll('\r', '')
+    .replaceAll('\n', '<br>')
   const rows = [
     '| Date | Session | Topic | Minutes | Notes | Repository |',
     '| --- | --- | --- | ---: | --- | --- |',

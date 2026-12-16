@@ -218,6 +218,8 @@ describe('Markdown session export', () => {
     expect(report).toContain('Sessions: 1')
     expect(report).toContain('Focus time: 1h 15m')
     expect(report).toContain('| 2026-12-01 | Build \\| polish | Frontend | 75 | Line one<br>Line two | shivam/site |')
+    const unsafe = serializeSessionsMarkdown([session({ notes: '<img src=x onerror=alert(1)> & A|B' })], today)
+    expect(unsafe).toContain('&lt;img src=x onerror=alert(1)&gt; &amp; A\\|B')
   })
 
   it('exports an empty report with zero totals', () => {
