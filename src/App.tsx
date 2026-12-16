@@ -236,6 +236,12 @@ function App() {
   const weeklyActiveDayProgress = getWeeklyGoalProgress(getCurrentWeekActiveDays(sessions, today), weeklyActiveDayGoal)
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate || minMinutes || maxMinutes)
 
+  function updateDraft(next: Omit<CodingSession, 'id'>) {
+    setDraft(next)
+    setFormError('')
+    setFormSuccess('')
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const error = validateSession(draft)
@@ -619,20 +625,20 @@ function App() {
           </div>
           <form onSubmit={handleSubmit} noValidate>
             <div className="field-heading"><label className="field-label" htmlFor="session-title">What did you work on?</label><span className="character-count">{draft.title.length}/100</span></div>
-            <input id="session-title" className="input" value={draft.title} maxLength={100} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. Built a responsive nav" />
+            <input id="session-title" className="input" value={draft.title} maxLength={100} onChange={(event) => updateDraft({ ...draft, title: event.target.value })} placeholder="e.g. Built a responsive nav" />
             <div className="form-row">
               <div>
                 <label className="field-label" htmlFor="session-topic">Topic</label>
-                <select id="session-topic" className="input" value={draft.topic} onChange={(event) => setDraft({ ...draft, topic: event.target.value as Topic })}>
+                <select id="session-topic" className="input" value={draft.topic} onChange={(event) => updateDraft({ ...draft, topic: event.target.value as Topic })}>
                   {topics.map((topic) => <option key={topic}>{topic}</option>)}
                 </select>
               </div>
               <div>
                 <label className="field-label" htmlFor="session-minutes">Minutes</label>
-                <input id="session-minutes" className="input" type="number" min={1} max={1440} value={draft.minutes} onChange={(event) => setDraft({ ...draft, minutes: Number(event.target.value) })} />
+                <input id="session-minutes" className="input" type="number" min={1} max={1440} value={draft.minutes} onChange={(event) => updateDraft({ ...draft, minutes: Number(event.target.value) })} />
                 <div className="duration-presets" role="group" aria-label="Quick session duration">
                   {quickDurations.map((minutes) => (
-                    <button key={minutes} type="button" className={draft.minutes === minutes ? 'duration-preset active' : 'duration-preset'} aria-label={`${minutes} minutes`} aria-pressed={draft.minutes === minutes} onClick={() => setDraft({ ...draft, minutes })}>{minutes}m</button>
+                    <button key={minutes} type="button" className={draft.minutes === minutes ? 'duration-preset active' : 'duration-preset'} aria-label={`${minutes} minutes`} aria-pressed={draft.minutes === minutes} onClick={() => updateDraft({ ...draft, minutes })}>{minutes}m</button>
                   ))}
                 </div>
               </div>
@@ -640,15 +646,15 @@ function App() {
             <div className="form-row">
               <div>
                 <label className="field-label" htmlFor="session-date">Date</label>
-                <input id="session-date" className="input" type="date" value={draft.date} max={today} onChange={(event) => setDraft({ ...draft, date: event.target.value })} />
+                <input id="session-date" className="input" type="date" value={draft.date} max={today} onChange={(event) => updateDraft({ ...draft, date: event.target.value })} />
               </div>
               <div>
                 <label className="field-label" htmlFor="session-repo">Repository <span>(optional)</span></label>
-                <input id="session-repo" className="input" value={draft.repository} maxLength={80} onChange={(event) => setDraft({ ...draft, repository: event.target.value })} placeholder="owner/project" />
+                <input id="session-repo" className="input" value={draft.repository} maxLength={80} onChange={(event) => updateDraft({ ...draft, repository: event.target.value })} placeholder="owner/project" />
               </div>
             </div>
             <div className="field-heading"><label className="field-label" htmlFor="session-notes">One thing you learned <span>(optional)</span></label><span className="character-count">{draft.notes.length}/500</span></div>
-            <textarea id="session-notes" className="input notes-input" value={draft.notes} maxLength={500} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="A small note helps future you." rows={2} />
+            <textarea id="session-notes" className="input notes-input" value={draft.notes} maxLength={500} onChange={(event) => updateDraft({ ...draft, notes: event.target.value })} placeholder="A small note helps future you." rows={2} />
             {formError && <p className="form-error" role="alert">{formError}</p>}
             {formSuccess && <p className="form-success" role="status" aria-live="polite">{formSuccess}</p>}
             <div className="form-actions">
