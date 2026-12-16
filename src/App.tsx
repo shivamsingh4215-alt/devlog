@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   getSummaryStats,
-  getWeeklyGoalProgress,
+  getGoalProgress,
   shiftDateKey,
   getCurrentWeekMinutes,
   getCurrentWeekActiveDays,
@@ -232,8 +232,8 @@ function App() {
   )
   const visibleSummary = useMemo(() => getSessionListSummary(visibleSessions), [visibleSessions])
   const chartMaximum = Math.max(1, ...chartStats.week.map((day) => day[chartMode]))
-  const weeklyGoal = getWeeklyGoalProgress(getCurrentWeekMinutes(sessions, today), weeklyGoalMinutes)
-  const weeklyActiveDayProgress = getWeeklyGoalProgress(getCurrentWeekActiveDays(sessions, today), weeklyActiveDayGoal)
+  const weeklyGoal = getGoalProgress(getCurrentWeekMinutes(sessions, today), weeklyGoalMinutes)
+  const weeklyActiveDayProgress = getGoalProgress(getCurrentWeekActiveDays(sessions, today), weeklyActiveDayGoal)
   const hasActiveFilters = Boolean(query.trim() || topicFilter !== 'All' || fromDate || throughDate || minMinutes || maxMinutes)
 
   function updateDraft(next: Omit<CodingSession, 'id'>) {
@@ -575,12 +575,12 @@ function App() {
                   role="progressbar"
                   aria-label="Weekly focus goal progress"
                   aria-valuemin={0}
-                  aria-valuemax={weeklyGoal.goalMinutes}
-                  aria-valuenow={weeklyGoal.minutes}
+                  aria-valuemax={weeklyGoal.target}
+                  aria-valuenow={Math.min(weeklyGoal.value, weeklyGoal.target)}
                 ><div className="goal-progress-fill" style={{ width: `${weeklyGoal.percent}%` }} /></div>
                 <p aria-live="polite">{weeklyGoal.reached
-                  ? `Goal reached: ${weeklyGoal.minutes} of ${weeklyGoal.goalMinutes} minutes.`
-                  : `${weeklyGoal.remainingMinutes} minutes left · ${weeklyGoal.minutes} of ${weeklyGoal.goalMinutes} completed.`}</p>
+                  ? `Goal reached: ${weeklyGoal.value} of ${weeklyGoal.target} minutes.`
+                  : `${weeklyGoal.remaining} minutes left · ${weeklyGoal.value} of ${weeklyGoal.target} completed.`}</p>
               </>
             )}
           </section>
@@ -607,12 +607,12 @@ function App() {
                   role="progressbar"
                   aria-label="Weekly active day progress"
                   aria-valuemin={0}
-                  aria-valuemax={weeklyActiveDayProgress.goalMinutes}
-                  aria-valuenow={weeklyActiveDayProgress.minutes}
+                  aria-valuemax={weeklyActiveDayProgress.target}
+                  aria-valuenow={Math.min(weeklyActiveDayProgress.value, weeklyActiveDayProgress.target)}
                 ><div className="goal-progress-fill" style={{ width: `${weeklyActiveDayProgress.percent}%` }} /></div>
                 <p aria-live="polite">{weeklyActiveDayProgress.reached
-                  ? `Goal reached: ${weeklyActiveDayProgress.minutes} of ${weeklyActiveDayProgress.goalMinutes} days.`
-                  : `${weeklyActiveDayProgress.remainingMinutes} days left · ${weeklyActiveDayProgress.minutes} of ${weeklyActiveDayProgress.goalMinutes} completed.`}</p>
+                  ? `Goal reached: ${weeklyActiveDayProgress.value} of ${weeklyActiveDayProgress.target} days.`
+                  : `${weeklyActiveDayProgress.remaining} days left · ${weeklyActiveDayProgress.value} of ${weeklyActiveDayProgress.target} completed.`}</p>
               </>
             )}
           </section>

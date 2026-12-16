@@ -223,23 +223,23 @@ export function getCurrentWeekActiveDays(sessions: CodingSession[], today = loca
   ).size
 }
 
-export type WeeklyGoalProgress = {
-  minutes: number
-  goalMinutes: number
+export type GoalProgress = {
+  value: number
+  target: number
   percent: number
-  remainingMinutes: number
+  remaining: number
   reached: boolean
 }
 
-export function getWeeklyGoalProgress(minutes: number, goalMinutes: number): WeeklyGoalProgress | null {
-  if (!Number.isInteger(goalMinutes) || goalMinutes < 1 || goalMinutes > 10080) return null
-  const completedMinutes = Math.max(0, Math.floor(minutes))
+export function getGoalProgress(value: number, target: number): GoalProgress | null {
+  if (!Number.isInteger(target) || target < 1) return null
+  const completed = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0))
   return {
-    minutes: completedMinutes,
-    goalMinutes,
-    percent: Math.min(100, Math.round((completedMinutes / goalMinutes) * 100)),
-    remainingMinutes: Math.max(0, goalMinutes - completedMinutes),
-    reached: completedMinutes >= goalMinutes,
+    value: completed,
+    target,
+    percent: Math.min(100, Math.round((completed / target) * 100)),
+    remaining: Math.max(0, target - completed),
+    reached: completed >= target,
   }
 }
 

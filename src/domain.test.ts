@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
-  getWeeklyGoalProgress,
+  getGoalProgress,
   getCurrentWeekMinutes,
   getCurrentWeekActiveDays,
   shiftDateKey,
@@ -132,20 +132,20 @@ describe('current week active days', () => {
   })
 })
 
-describe('weekly goal progress', () => {
-  it('reports remaining minutes and caps progress at the goal', () => {
-    expect(getWeeklyGoalProgress(240, 300)).toEqual({
-      minutes: 240, goalMinutes: 300, percent: 80, remainingMinutes: 60, reached: false,
+describe('goal progress', () => {
+  it('reports remaining values and caps visual progress at the target', () => {
+    expect(getGoalProgress(240, 300)).toEqual({
+      value: 240, target: 300, percent: 80, remaining: 60, reached: false,
     })
-    expect(getWeeklyGoalProgress(360, 300)).toEqual({
-      minutes: 360, goalMinutes: 300, percent: 100, remainingMinutes: 0, reached: true,
+    expect(getGoalProgress(360, 300)).toEqual({
+      value: 360, target: 300, percent: 100, remaining: 0, reached: true,
     })
   })
 
-  it('rejects invalid goals and floors accidental negative totals at zero', () => {
-    expect(getWeeklyGoalProgress(0, 0)).toBeNull()
-    expect(getWeeklyGoalProgress(0, 10081)).toBeNull()
-    expect(getWeeklyGoalProgress(-5, 60)?.minutes).toBe(0)
+  it('rejects invalid targets and normalizes negative or non-finite values', () => {
+    expect(getGoalProgress(0, 0)).toBeNull()
+    expect(getGoalProgress(-5, 60)?.value).toBe(0)
+    expect(getGoalProgress(Number.NaN, 60)?.value).toBe(0)
   })
 })
 
