@@ -12,6 +12,7 @@ import {
   formatFocusDuration,
   getBackupImportMessage,
   getBackupImportPlan,
+  mergeConcurrentSessions,
   copySessionAsDraft,
   getSessionSaveMessage,
   getCurrentStreak,
@@ -424,6 +425,27 @@ describe('session storage and filtering', () => {
     const updated = { ...original, title: 'Solve a sliding window problem', minutes: 60 }
 
     expect(upsertSession([original, other], updated)).toEqual([updated, other])
+  })
+
+  it('preserves independent session additions made in another tab', () => {
+    const base = [session({ id: 'base' })]
+    const local = session({ id: 'local' })
+    const remote = session({ id: 'remote' })
+    expect(mergeConcurrentSessions(base, [local, ...base], [remote, ...base])).toEqual([local, remote, ...base])
+  })
+
+  it('applies a local deletion while preserving unrelated remote additions', () => {
+    const first = session({ id: 'first' })
+    const removed = session({ id: 'removed' })
+    const remote = session({ id: 'remote' })
+    expect(mergeConcurrentSessions([first, removed], [first], [remote, first, removed])).toEqual([remote, first])
+  })
+
+  it('keeps a remote edit when the local tab did not change that session', () => {
+    const original = session({ id: 'shared' })
+    const edited = { ...original, title: 'Remote edit' }
+    const remoteNew = session({ id: 'remote' })
+    expect(mergeConcurrentSessions([original], [original], [remoteNew, edited])).toEqual([remoteNew, edited])
   })
 
   it('adds a new session at the beginning of the log', () => {

@@ -251,6 +251,46 @@ export function getSessionListSummary(sessions: CodingSession[]): SessionListSum
     totalMinutes: sessions.reduce((total, session) => total + session.minutes, 0),
   }
 }
+function sameSession(first: CodingSession, second: CodingSession): boolean {
+  return first.id === second.id &&
+    first.title === second.title &&
+    first.topic === second.topic &&
+    first.minutes === second.minutes &&
+    first.date === second.date &&
+    first.notes === second.notes &&
+    first.repository === second.repository
+}
+
+function sameSessionList(first: CodingSession[], second: CodingSession[]): boolean {
+  return first.length === second.length && first.every((session, index) => sameSession(session, second[index]))
+}
+
+export function mergeConcurrentSessions(
+  base: CodingSession[],
+  next: CodingSession[],
+  latest: CodingSession[],
+): CodingSession[] {
+  if (sameSessionList(base, latest)) return next
+
+  const baseById = new Map(base.map((session) => [session.id, session]))
+  const nextById = new Map(next.map((session) => [session.id, session]))
+  const deletedIds = new Set(base.filter((session) => !nextById.has(session.id)).map((session) => session.id))
+  const localChanges = next.filter((session) => {
+    const previous = baseById.get(session.id)
+    return !previous || !sameSession(previous, session)
+  })
+
+  const merged = latest.filter((session) => !deletedIds.has(session.id))
+  const additions: CodingSession[] = []
+  for (const session of localChanges) {
+    const existingIndex = merged.findIndex((item) => item.id === session.id)
+    if (existingIndex < 0) additions.push(session)
+    else merged[existingIndex] = session
+  }
+
+  return [...additions, ...merged]
+}
+
 export function upsertSession(sessions: CodingSession[], next: CodingSession): CodingSession[] {
   if (!sessions.some((session) => session.id === next.id)) return [next, ...sessions]
   return sessions.map((session) => session.id === next.id ? next : session)

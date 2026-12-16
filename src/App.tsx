@@ -12,6 +12,7 @@ import {
   formatFocusDuration,
   getBackupImportMessage,
   getBackupImportPlan,
+  mergeConcurrentSessions,
   getWeeklyActivityLabel,
   getGithubRepositoryUrl,
   copySessionAsDraft,
@@ -140,15 +141,17 @@ function App() {
 
   const saveSessions = useCallback((next: CodingSession[]): boolean => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, serializeStoredJournal(next))
-      setSessions(next)
+      const latest = parseCurrentJournal(window.localStorage.getItem(STORAGE_KEY)) ?? sessions
+      const merged = mergeConcurrentSessions(sessions, next, latest)
+      window.localStorage.setItem(STORAGE_KEY, serializeStoredJournal(merged))
+      setSessions(merged)
       setFormError('')
       return true
     } catch {
       setFormError('Your browser could not save this entry. Check available storage and try again.')
       return false
     }
-  }, [])
+  }, [sessions])
 
   useEffect(() => {
     function handleStorageChange(event: StorageEvent) {
