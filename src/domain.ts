@@ -184,7 +184,12 @@ export function filterSessions(
     )
     .filter((session) => {
       if (!normalizedQuery) return true
-      return [session.title, session.topic, session.notes, session.repository, session.date, String(session.minutes)]
+      const readableDate = new Intl.DateTimeFormat('en', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(`${session.date}T12:00:00`))
+      return [session.title, session.topic, session.notes, session.repository, session.date, readableDate, String(session.minutes)]
         .join(' ')
         .toLocaleLowerCase()
         .includes(normalizedQuery)
