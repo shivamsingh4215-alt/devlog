@@ -528,7 +528,7 @@ function App() {
           <span className="stat-icon icon-purple">◷</span>
           <span className="stat-label">TOTAL FOCUS TIME</span>
           <strong>{stats.totalHours}<small>h</small> {stats.remainingMinutes}<small>m</small></strong>
-          <span className="stat-hint">Across {stats.totalSessions} {stats.totalSessions === 1 ? 'session' : 'sessions'}</span>
+          <span className="stat-hint">{stats.totalSessions ? `Across ${stats.totalSessions} ${stats.totalSessions === 1 ? 'session' : 'sessions'} · ${stats.averageSessionMinutes} min average` : 'No sessions logged yet.'}</span>
         </article>
         <article className="stat-card">
           <span className="stat-icon icon-coral">✳</span>

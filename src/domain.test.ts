@@ -215,6 +215,7 @@ describe('session summaries', () => {
     ], today)
     expect(stats.week).toHaveLength(7)
     expect(stats.totalMinutes).toBe(55)
+    expect(stats.averageSessionMinutes).toBe(28)
     expect(stats.todayMinutes).toBe(25)
     expect(stats.weekMinutes).toBe(55)
     expect(stats.weekSessions).toBe(2)

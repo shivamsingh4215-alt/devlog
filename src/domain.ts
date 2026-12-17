@@ -419,6 +419,7 @@ export function getYearActivityCalendar(
 export type SummaryStats = {
   totalSessions: number
   totalMinutes: number
+  averageSessionMinutes: number
   totalHours: number
   remainingMinutes: number
   todaySessions: number
@@ -483,6 +484,7 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
   return {
     totalSessions: sessions.length,
     totalMinutes,
+    averageSessionMinutes: sessions.length ? Math.round(totalMinutes / sessions.length) : 0,
     totalHours: Math.floor(totalMinutes / 60),
     remainingMinutes: totalMinutes % 60,
     todaySessions: todaySessions.length,
