@@ -170,7 +170,7 @@ export function filterSessions(
   topic: Topic | 'All',
   fromDate = '',
   throughDate = '',
-  sortOrder: 'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc' = 'newest',
+  sortOrder: 'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc' | 'topicAsc' = 'newest',
   minMinutes?: number,
   maxMinutes?: number,
 ): CodingSession[] {
@@ -198,11 +198,13 @@ export function filterSessions(
     .slice()
     .sort((first, second) => {
       const titleOrder = first.title.localeCompare(second.title, undefined, { sensitivity: 'base' })
+      const topicOrder = first.topic.localeCompare(second.topic, undefined, { sensitivity: 'base' })
       const idOrder = first.id.localeCompare(second.id)
       if (sortOrder === 'newest') return second.date.localeCompare(first.date) || titleOrder || idOrder
       if (sortOrder === 'oldest') return first.date.localeCompare(second.date) || titleOrder || idOrder
       if (sortOrder === 'titleAsc') return titleOrder || second.date.localeCompare(first.date) || idOrder
       if (sortOrder === 'titleDesc') return -titleOrder || second.date.localeCompare(first.date) || idOrder
+      if (sortOrder === 'topicAsc') return topicOrder || second.date.localeCompare(first.date) || titleOrder || idOrder
       const durationOrder = sortOrder === 'longest'
         ? second.minutes - first.minutes
         : first.minutes - second.minutes

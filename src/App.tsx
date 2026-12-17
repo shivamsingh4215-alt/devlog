@@ -126,7 +126,7 @@ function App() {
   const [throughDate, setThroughDate] = useState('')
   const [minMinutes, setMinMinutes] = useState('')
   const [maxMinutes, setMaxMinutes] = useState('')
-  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc'>('newest')
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc' | 'topicAsc'>('newest')
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [chartPeriodOffset, setChartPeriodOffset] = useState(0)
   const [activityYear, setActivityYear] = useState(() => Number(localDateKey().slice(0, 4)))
@@ -763,13 +763,13 @@ function App() {
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
             </select>
-            <select aria-label="Sort sessions" className="filter-select" value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc')}>
+            <select aria-label="Sort sessions" className="filter-select" value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc' | 'topicAsc')}>
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
               <option value="longest">Longest first</option>
               <option value="shortest">Shortest first</option>
               <option value="titleAsc">Title A–Z</option>
-              <option value="titleDesc">Title Z–A</option>
+              <option value="titleDesc">Title Z–A</option><option value="topicAsc">Topic A–Z</option>
             </select>
             <div className="date-presets" role="group" aria-label="Date range shortcuts">
               {([
