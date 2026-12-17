@@ -350,6 +350,22 @@ export function getCurrentStreak(sessions: CodingSession[], today = localDateKey
   return streak
 }
 
+export function getLongestStreak(sessions: CodingSession[]): number {
+  const activeDays = [...new Set(sessions.map((session) => session.date).filter(isValidDateKey))].sort()
+  let longest = 0
+  let current = 0
+  let previousDay: number | null = null
+
+  for (const day of activeDays) {
+    const dayNumber = utcDayNumber(day)
+    current = previousDay !== null && dayNumber === previousDay + 1 ? current + 1 : 1
+    longest = Math.max(longest, current)
+    previousDay = dayNumber
+  }
+
+  return longest
+}
+
 export type SummaryStats = {
   totalSessions: number
   totalMinutes: number
@@ -359,6 +375,7 @@ export type SummaryStats = {
   todayMinutes: number
   activeDays: number
   streak: number
+  longestStreak: number
   weekMinutes: number
   weekSessions: number
   topicTotalsThisWeek: Array<{ topic: Topic; minutes: number; sessions: number }>
@@ -422,6 +439,7 @@ export function getSummaryStats(sessions: CodingSession[], today = localDateKey(
     todayMinutes: todaySessions.reduce((total, session) => total + session.minutes, 0),
     activeDays: new Set(sessions.map((session) => session.date).filter(isValidDateKey)).size,
     streak: getCurrentStreak(sessions, today),
+    longestStreak: getLongestStreak(sessions),
     weekMinutes: week.reduce((total, day) => total + day.minutes, 0),
     weekSessions: week.reduce((total, day) => total + day.sessions, 0),
     topicTotalsThisWeek,

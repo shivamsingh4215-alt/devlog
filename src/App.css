@@ -20,7 +20,7 @@
 .aside-orbit { position: absolute; border: 1px solid #8eb53923; border-radius: 50%; }
 .orbit-one { width: 164px; height: 164px; right: -82px; top: -63px; }
 .orbit-two { width: 116px; height: 116px; right: -58px; top: -39px; }
-.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .stat-card { position: relative; min-height: 155px; padding: 21px 23px; display: flex; flex-direction: column; align-items: flex-start; border: 1px solid #2e312c; border-radius: 12px; background: #171916; }
 .stat-featured { border-color: #424c32; background: linear-gradient(125deg, #20251a, #171916 72%); }
 .stat-icon { position: absolute; top: 19px; right: 21px; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; font-size: 16px; }
@@ -172,7 +172,7 @@
   .intro-text { font-size: 12px; }
   .intro-aside { width: 145px; height: 132px; flex-basis: 145px; padding: 16px; }
   .intro-aside strong { font-size: 31px; }
-  .stats-grid { gap: 8px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .stat-card { min-height: 131px; padding: 15px 12px; }
   .stat-icon { top: 12px; right: 12px; width: 25px; height: 25px; }
   .stat-label { max-width: 83px; font-size: 8px; line-height: 1.5; }

@@ -495,6 +495,12 @@ function App() {
           <span className="stat-hint">{stats.streak ? 'Keep showing up.' : 'Your next session starts it.'}</span>
         </article>
         <article className="stat-card">
+          <span className="stat-icon icon-purple">↗</span>
+          <span className="stat-label">LONGEST STREAK</span>
+          <strong>{stats.longestStreak}<small> days</small></strong>
+          <span className="stat-hint">{stats.longestStreak ? 'Your best run so far.' : 'A first session starts it.'}</span>
+        </article>
+        <article className="stat-card">
           <span className="stat-icon icon-purple">◷</span>
           <span className="stat-label">TOTAL FOCUS TIME</span>
           <strong>{stats.totalHours}<small>h</small> {stats.remainingMinutes}<small>m</small></strong>

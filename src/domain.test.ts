@@ -16,6 +16,7 @@ import {
   copySessionAsDraft,
   getSessionSaveMessage,
   getCurrentStreak,
+  getLongestStreak,
   getSummaryStats,
   getWeeklyActivityLabel,
   localDateKey,
@@ -164,6 +165,20 @@ describe('session summaries', () => {
     expect(getCurrentStreak([session({ date: '2026-11-29' })], today)).toBe(0)
   })
 
+  it('finds the longest historical streak across gaps and ignores duplicates or invalid dates', () => {
+    const sessions = [
+      session({ id: 'first', date: '2026-11-28' }),
+      session({ id: 'second', date: '2026-11-29' }),
+      session({ id: 'duplicate', date: '2026-11-29' }),
+      session({ id: 'gap', date: '2026-12-01' }),
+      session({ id: 'invalid', date: '2026-02-30' }),
+      session({ id: 'later', date: '2026-12-02' }),
+      session({ id: 'latest', date: '2026-12-03' }),
+    ]
+
+    expect(getLongestStreak(sessions)).toBe(3)
+  })
+
   it('totals current week sessions by topic from Monday through today', () => {
     const stats = getSummaryStats([
       session({ id: 'monday', topic: 'Frontend', minutes: 30, date: '2026-11-30' }),
@@ -191,6 +206,7 @@ describe('session summaries', () => {
     expect(stats.weekSessions).toBe(2)
     expect(stats.week.find((day) => day.date === today)?.sessions).toBe(1)
     expect(stats.activeDays).toBe(2)
+    expect(stats.longestStreak).toBe(2)
   })
 })
 
