@@ -130,6 +130,7 @@ function App() {
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [chartPeriodOffset, setChartPeriodOffset] = useState(0)
   const [activityYear, setActivityYear] = useState(() => Number(localDateKey().slice(0, 4)))
+  const [activityMeasure, setActivityMeasure] = useState<'sessions' | 'minutes'>('sessions')
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
   const [formSuccess, setFormSuccess] = useState('')
@@ -211,7 +212,7 @@ function App() {
   }, [weeklyActiveDayGoal])
 
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
-  const activityCalendar = useMemo(() => getYearActivityCalendar(sessions, activityYear, today), [sessions, activityYear, today])
+  const activityCalendar = useMemo(() => getYearActivityCalendar(sessions, activityYear, today, activityMeasure), [sessions, activityYear, today, activityMeasure])
   const activityDays = activityCalendar.filter((day): day is NonNullable<typeof day> => day !== null)
   const activityMonthLabels = activityCalendar.flatMap((day, index) =>
     day?.date.endsWith('-01')
@@ -698,10 +699,16 @@ function App() {
       <section className="year-calendar-panel panel" aria-labelledby="year-calendar-title">
         <div className="panel-heading">
           <div><p className="eyebrow">ONE YEAR AT A GLANCE</p><h2 id="year-calendar-title">Practice calendar</h2></div>
-          <div className="chart-period-controls" role="group" aria-label="Calendar year">
+          <div className="calendar-header-controls">
+            <div className="chart-controls" role="group" aria-label="Calendar intensity measure">
+              <button type="button" className={activityMeasure === 'sessions' ? 'chart-mode active' : 'chart-mode'} aria-pressed={activityMeasure === 'sessions'} onClick={() => setActivityMeasure('sessions')}>Sessions</button>
+              <button type="button" className={activityMeasure === 'minutes' ? 'chart-mode active' : 'chart-mode'} aria-pressed={activityMeasure === 'minutes'} onClick={() => setActivityMeasure('minutes')}>Minutes</button>
+            </div>
+            <div className="chart-period-controls" role="group" aria-label="Calendar year">
             <button type="button" aria-label="Show previous year" onClick={() => setActivityYear((year) => year - 1)} disabled={activityYear <= earliestActivityYear}>←</button>
             <strong className="calendar-year">{activityYear}</strong>
             <button type="button" aria-label="Show next year" onClick={() => setActivityYear((year) => year + 1)} disabled={activityYear >= currentYear}>→</button>
+            </div>
           </div>
         </div>
         <div className="year-calendar-scroll">

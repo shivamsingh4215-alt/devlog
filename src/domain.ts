@@ -386,6 +386,7 @@ export function getYearActivityCalendar(
   sessions: CodingSession[],
   year: number,
   today = localDateKey(),
+  measure: 'sessions' | 'minutes' = 'sessions',
 ): Array<YearActivityDay | null> {
   if (!Number.isInteger(year) || year < 1 || !isValidDateKey(today)) return []
   const currentYear = Number(today.slice(0, 4))
@@ -405,11 +406,12 @@ export function getYearActivityCalendar(
     totalsByDate.set(session.date, totals)
   }
 
-  const maxSessions = Math.max(1, ...[...totalsByDate.values()].map((totals) => totals.sessions))
+  const maxActivity = Math.max(1, ...[...totalsByDate.values()].map((totals) => totals[measure]))
   const days: YearActivityDay[] = Array.from({ length: dayCount }, (_, index) => {
     const date = new Date((firstDayNumber + index) * 86_400_000).toISOString().slice(0, 10)
     const totals = totalsByDate.get(date) ?? { minutes: 0, sessions: 0 }
-    const level = totals.sessions === 0 ? 0 : Math.ceil((totals.sessions / maxSessions) * 4) as 1 | 2 | 3 | 4
+    const activityValue = totals[measure]
+    const level = totals.sessions === 0 ? 0 : Math.ceil((activityValue / maxActivity) * 4) as 1 | 2 | 3 | 4
     return { date, ...totals, level }
   })
   const firstWeekdayOffset = (new Date(firstDayNumber * 86_400_000).getUTCDay() + 6) % 7

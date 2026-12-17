@@ -33,6 +33,7 @@
 .stat-hint { color: #777d72; font-size: 11px; }
 .workspace-grid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 14px; margin-top: 14px; }
 .year-calendar-panel { margin-top: 16px; }
+.calendar-header-controls { display: flex; align-items: center; gap: 8px; }
 .calendar-year { min-width: 42px; color: #e7e9e2; font: 600 12px 'DM Mono', monospace; text-align: center; }
 .year-calendar-scroll { overflow-x: auto; padding: 8px 0 4px; }
 .year-calendar-layout { display: grid; grid-template-columns: 25px max-content; gap: 6px; width: max-content; }
@@ -203,6 +204,7 @@ button.year-activity-day:hover, button.year-activity-day:focus-visible { outline
   .stat-card strong small { font-size: 10px; }
   .stat-hint { font-size: 9px; }
   .workspace-grid { grid-template-columns: 1fr; }
+  .calendar-header-controls { flex-wrap: wrap; justify-content: flex-end; }
   .activity-panel { min-height: 290px; }
   .topic-totals ul { grid-template-columns: 1fr; }
   .entry-panel { min-height: 0; }

@@ -230,7 +230,7 @@ describe('year activity calendar', () => {
     const calendar = getYearActivityCalendar([
       session({ id: 'first', date: '2024-02-29', minutes: 30 }),
       session({ id: 'second', date: '2024-02-29', minutes: 45 }),
-      session({ id: 'later', date: '2024-03-01', minutes: 20 }),
+      session({ id: 'later', date: '2024-03-01', minutes: 10 }),
     ], 2024, '2024-03-01')
     const days = calendar.filter((day): day is NonNullable<typeof day> => day !== null)
 
@@ -238,6 +238,12 @@ describe('year activity calendar', () => {
     expect(calendar[0]?.date).toBe('2024-01-01')
     expect(days.find((day) => day.date === '2024-02-29')).toMatchObject({ sessions: 2, minutes: 75, level: 4 })
     expect(days.find((day) => day.date === '2024-03-01')?.level).toBe(2)
+    const minuteCalendar = getYearActivityCalendar([
+      session({ id: 'first', date: '2024-02-29', minutes: 30 }),
+      session({ id: 'second', date: '2024-02-29', minutes: 45 }),
+      session({ id: 'later', date: '2024-03-01', minutes: 10 }),
+    ], 2024, '2024-03-01', 'minutes')
+    expect(minuteCalendar.find((day) => day?.date === '2024-03-01')?.level).toBe(1)
   })
 
   it('pads the start of the calendar to Monday and includes the full past year', () => {
