@@ -212,6 +212,15 @@ function App() {
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
   const activityCalendar = useMemo(() => getYearActivityCalendar(sessions, activityYear, today), [sessions, activityYear, today])
   const activityDays = activityCalendar.filter((day): day is NonNullable<typeof day> => day !== null)
+  const activityMonthLabels = activityCalendar.flatMap((day, index) =>
+    day?.date.endsWith('-01')
+      ? [{
+        key: day.date,
+        label: new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(new Date(`${day.date}T12:00:00Z`)),
+        column: Math.floor(index / 7) + 1,
+      }]
+      : [],
+  )
   const activitySessionCount = activityDays.reduce((total, day) => total + day.sessions, 0)
   const activityMinuteCount = activityDays.reduce((total, day) => total + day.minutes, 0)
   const currentYear = Number(today.slice(0, 4))
@@ -691,7 +700,15 @@ function App() {
           </div>
         </div>
         <div className="year-calendar-scroll">
-          <div className="year-calendar">
+          <div className="year-calendar-layout">
+            <div className="year-weekday-labels" aria-hidden="true">
+              <span>Mon</span><span /><span>Wed</span><span /><span>Fri</span><span /><span>Sun</span>
+            </div>
+            <div>
+              <div className="year-calendar-months" style={{ gridTemplateColumns: `repeat(${Math.ceil(activityCalendar.length / 7)}, 11px)` }}>
+                {activityMonthLabels.map((month) => <span key={month.key} style={{ gridColumn: month.column }}>{month.label}</span>)}
+              </div>
+              <div className="year-calendar">
             {activityCalendar.map((day, index) => day ? (
               <span
                 key={day.date}
@@ -701,6 +718,8 @@ function App() {
                 title={`${day.date}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}, ${day.minutes} minutes`}
               />
             ) : <span key={`empty-${index}`} className="year-activity-day calendar-empty" aria-hidden="true" />)}
+              </div>
+            </div>
           </div>
         </div>
         <div className="year-calendar-footer">

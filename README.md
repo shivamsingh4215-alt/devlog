@@ -9,7 +9,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Log a session with a short description, topic, minutes, date, repository, and learning note; repository names in owner/repo format link to GitHub. choose a common duration with one click and see title/note character counts.
 - Edit a saved session without creating a duplicate entry, or copy one into a new draft for today.
 - Undo an accidental deletion with the Undo button or Ctrl/⌘+Z.
-- See total focus time, active days, current and longest practice streaks, a seven-day activity chart, and a year-at-a-glance calendar that shows active days and session intensity.
+- See total focus time, active days, current and longest practice streaks, a seven-day activity chart, and a year-at-a-glance calendar with month and weekday labels and session intensity.
 - Review this week’s session and focus-minute totals by topic (Monday through today), and track progress against adjustable weekly focus-minute and active-day goals.
 - Search titles, notes, repositories, dates in ISO or readable form, or minutes with Ctrl/⌘+K; clear the search with Escape or its clear button; filter by topic, inclusive date range (with Today, 7 days, 30 days, 90 days, This month, This year, and This week shortcuts that mark the selected range), and duration range, clear filters together, sort by date, duration, or title, and see matching session totals with focus time formatted in hours and minutes.
 - Keep entries between visits with browser local storage; changes appear in other open tabs on the same browser, unfinished new-session drafts recover after a refresh, and older saved journals are migrated to the current version when opened.
