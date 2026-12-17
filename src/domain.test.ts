@@ -443,6 +443,8 @@ describe('session storage and filtering', () => {
     const older = session({ id: 'old', title: 'Array practice', topic: 'Algorithms', date: '2026-11-20', notes: 'Two pointers' })
     const newer = session({ id: 'new', title: 'Polish the header', date: today })
     expect(filterSessions([older, newer], 'two pointers', 'All').map((item) => item.id)).toEqual(['old'])
+    expect(filterSessions([older, newer], 'Algorithms Nov 20', 'All').map((item) => item.id)).toEqual(['old'])
+    expect(filterSessions([older, newer], 'Algorithms missing', 'All')).toEqual([])
     expect(filterSessions([older, newer], '2026-11-20', 'All').map((item) => item.id)).toEqual(['old'])
     expect(filterSessions([older], 'Nov 20, 2026', 'All').map((item) => item.id)).toEqual(['old'])
     expect(filterSessions([older, newer], '45', 'All').map((item) => item.id)).toEqual(['new', 'old'])

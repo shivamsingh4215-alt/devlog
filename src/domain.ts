@@ -175,6 +175,7 @@ export function filterSessions(
   maxMinutes?: number,
 ): CodingSession[] {
   const normalizedQuery = query.trim().toLocaleLowerCase()
+  const searchTerms = normalizedQuery.split(/\s+/).filter(Boolean)
   return sessions
     .filter((session) => topic === 'All' || session.topic === topic)
     .filter((session) => (!fromDate || session.date >= fromDate) && (!throughDate || session.date <= throughDate))
@@ -189,10 +190,10 @@ export function filterSessions(
         day: 'numeric',
         year: 'numeric',
       }).format(new Date(`${session.date}T12:00:00`))
-      return [session.title, session.topic, session.notes, session.repository, session.date, readableDate, String(session.minutes)]
+      const searchable = [session.title, session.topic, session.notes, session.repository, session.date, readableDate, String(session.minutes)]
         .join(' ')
         .toLocaleLowerCase()
-        .includes(normalizedQuery)
+      return searchTerms.every((term) => searchable.includes(term))
     })
     .slice()
     .sort((first, second) => {
