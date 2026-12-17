@@ -709,13 +709,23 @@ function App() {
                 {activityMonthLabels.map((month) => <span key={month.key} style={{ gridColumn: month.column }}>{month.label}</span>)}
               </div>
               <div className="year-calendar">
-            {activityCalendar.map((day, index) => day ? (
+            {activityCalendar.map((day, index) => day ? day.sessions > 0 ? (
+              <button
+                key={day.date}
+                type="button"
+                className={`year-activity-day level-${day.level}`}
+                aria-label={`Show sessions for ${day.date}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}, ${day.minutes} minutes`}
+                aria-pressed={fromDate === day.date && throughDate === day.date}
+                title={`Show ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'} from ${day.date}`}
+                onClick={() => { setFromDate(day.date); setThroughDate(day.date) }}
+              />
+            ) : (
               <span
                 key={day.date}
                 className={`year-activity-day level-${day.level}`}
                 role="img"
-                aria-label={`${day.date}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}, ${day.minutes} minutes`}
-                title={`${day.date}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}, ${day.minutes} minutes`}
+                aria-label={`${day.date}: no sessions`}
+                title={`${day.date}: no sessions`}
               />
             ) : <span key={`empty-${index}`} className="year-activity-day calendar-empty" aria-hidden="true" />)}
               </div>
