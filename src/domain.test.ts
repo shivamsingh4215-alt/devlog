@@ -19,6 +19,7 @@ import {
   getLongestStreak,
   getSummaryStats,
   getWeeklyActivityLabel,
+  getYearActivityCalendar,
   localDateKey,
   quickDurations,
   parseStoredSessions,
@@ -207,6 +208,33 @@ describe('session summaries', () => {
     expect(stats.week.find((day) => day.date === today)?.sessions).toBe(1)
     expect(stats.activeDays).toBe(2)
     expect(stats.longestStreak).toBe(2)
+  })
+})
+
+describe('year activity calendar', () => {
+  it('includes leap days, aggregates same-day sessions, and marks intensity', () => {
+    const calendar = getYearActivityCalendar([
+      session({ id: 'first', date: '2024-02-29', minutes: 30 }),
+      session({ id: 'second', date: '2024-02-29', minutes: 45 }),
+      session({ id: 'later', date: '2024-03-01', minutes: 20 }),
+    ], 2024, '2024-03-01')
+    const days = calendar.filter((day): day is NonNullable<typeof day> => day !== null)
+
+    expect(days).toHaveLength(61)
+    expect(calendar[0]?.date).toBe('2024-01-01')
+    expect(days.find((day) => day.date === '2024-02-29')).toMatchObject({ sessions: 2, minutes: 75, level: 4 })
+    expect(days.find((day) => day.date === '2024-03-01')?.level).toBe(2)
+  })
+
+  it('pads the start of the calendar to Monday and includes the full past year', () => {
+    const calendar = getYearActivityCalendar([], 2023, '2026-12-17')
+    expect(calendar[0]).toBeNull()
+    expect(calendar.filter((day) => day !== null)).toHaveLength(365)
+  })
+
+  it('stops the current year at today and rejects future years', () => {
+    expect(getYearActivityCalendar([], 2026, '2026-12-01').filter((day) => day !== null)).toHaveLength(335)
+    expect(getYearActivityCalendar([], 2027, '2026-12-01')).toEqual([])
   })
 })
 

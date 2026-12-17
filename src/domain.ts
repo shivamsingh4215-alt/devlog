@@ -366,6 +366,47 @@ export function getLongestStreak(sessions: CodingSession[]): number {
   return longest
 }
 
+export type YearActivityDay = {
+  date: string
+  minutes: number
+  sessions: number
+  level: 0 | 1 | 2 | 3 | 4
+}
+
+export function getYearActivityCalendar(
+  sessions: CodingSession[],
+  year: number,
+  today = localDateKey(),
+): Array<YearActivityDay | null> {
+  if (!Number.isInteger(year) || year < 1 || !isValidDateKey(today)) return []
+  const currentYear = Number(today.slice(0, 4))
+  if (year > currentYear) return []
+
+  const firstDate = `${year}-01-01`
+  const lastDate = year === currentYear ? today : `${year}-12-31`
+  const firstDayNumber = utcDayNumber(firstDate)
+  const dayCount = utcDayNumber(lastDate) - firstDayNumber + 1
+  const totalsByDate = new Map<string, { minutes: number; sessions: number }>()
+
+  for (const session of sessions) {
+    if (!isValidDateKey(session.date) || session.date < firstDate || session.date > lastDate) continue
+    const totals = totalsByDate.get(session.date) ?? { minutes: 0, sessions: 0 }
+    totals.minutes += session.minutes
+    totals.sessions += 1
+    totalsByDate.set(session.date, totals)
+  }
+
+  const maxSessions = Math.max(1, ...[...totalsByDate.values()].map((totals) => totals.sessions))
+  const days: YearActivityDay[] = Array.from({ length: dayCount }, (_, index) => {
+    const date = new Date((firstDayNumber + index) * 86_400_000).toISOString().slice(0, 10)
+    const totals = totalsByDate.get(date) ?? { minutes: 0, sessions: 0 }
+    const level = totals.sessions === 0 ? 0 : Math.ceil((totals.sessions / maxSessions) * 4) as 1 | 2 | 3 | 4
+    return { date, ...totals, level }
+  })
+  const firstWeekdayOffset = (new Date(firstDayNumber * 86_400_000).getUTCDay() + 6) % 7
+  return [...Array.from({ length: firstWeekdayOffset }, () => null), ...days]
+}
+
 export type SummaryStats = {
   totalSessions: number
   totalMinutes: number

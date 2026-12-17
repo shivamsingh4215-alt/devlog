@@ -14,6 +14,7 @@ import {
   getBackupImportPlan,
   mergeConcurrentSessions,
   getWeeklyActivityLabel,
+  getYearActivityCalendar,
   getGithubRepositoryUrl,
   copySessionAsDraft,
   getSessionSaveMessage,
@@ -127,6 +128,7 @@ function App() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'longest' | 'shortest' | 'titleAsc' | 'titleDesc'>('newest')
   const [chartMode, setChartMode] = useState<'minutes' | 'sessions'>('minutes')
   const [chartPeriodOffset, setChartPeriodOffset] = useState(0)
+  const [activityYear, setActivityYear] = useState(() => Number(localDateKey().slice(0, 4)))
   const [topicFilter, setTopicFilter] = useState<Topic | 'All'>('All')
   const [formError, setFormError] = useState('')
   const [formSuccess, setFormSuccess] = useState('')
@@ -208,6 +210,14 @@ function App() {
   }, [weeklyActiveDayGoal])
 
   const stats = useMemo(() => getSummaryStats(sessions, today), [sessions, today])
+  const activityCalendar = useMemo(() => getYearActivityCalendar(sessions, activityYear, today), [sessions, activityYear, today])
+  const activityDays = activityCalendar.filter((day): day is NonNullable<typeof day> => day !== null)
+  const activitySessionCount = activityDays.reduce((total, day) => total + day.sessions, 0)
+  const activityMinuteCount = activityDays.reduce((total, day) => total + day.minutes, 0)
+  const currentYear = Number(today.slice(0, 4))
+  const earliestActivityYear = sessions.length
+    ? Math.min(...sessions.map((session) => Number(session.date.slice(0, 4))))
+    : currentYear
   const chartEndDate = shiftDateKey(today, chartPeriodOffset * 7)
   const chartStats = useMemo(() => getSummaryStats(sessions, chartEndDate), [sessions, chartEndDate])
   const chartStartDate = chartStats.week[0].date
@@ -669,6 +679,36 @@ function App() {
             </div>
           </form>
         </section>
+      </section>
+
+      <section className="year-calendar-panel panel" aria-labelledby="year-calendar-title">
+        <div className="panel-heading">
+          <div><p className="eyebrow">ONE YEAR AT A GLANCE</p><h2 id="year-calendar-title">Practice calendar</h2></div>
+          <div className="chart-period-controls" role="group" aria-label="Calendar year">
+            <button type="button" aria-label="Show previous year" onClick={() => setActivityYear((year) => year - 1)} disabled={activityYear <= earliestActivityYear}>←</button>
+            <strong className="calendar-year">{activityYear}</strong>
+            <button type="button" aria-label="Show next year" onClick={() => setActivityYear((year) => year + 1)} disabled={activityYear >= currentYear}>→</button>
+          </div>
+        </div>
+        <div className="year-calendar-scroll">
+          <div className="year-calendar">
+            {activityCalendar.map((day, index) => day ? (
+              <span
+                key={day.date}
+                className={`year-activity-day level-${day.level}`}
+                role="img"
+                aria-label={`${day.date}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}, ${day.minutes} minutes`}
+                title={`${day.date}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}, ${day.minutes} minutes`}
+              />
+            ) : <span key={`empty-${index}`} className="year-activity-day calendar-empty" aria-hidden="true" />)}
+          </div>
+        </div>
+        <div className="year-calendar-footer">
+          <span>{activityDays.filter((day) => day.sessions > 0).length} active days · {activitySessionCount} sessions · {formatFocusDuration(activityMinuteCount)}</span>
+          <div className="calendar-legend" aria-label="Activity intensity">
+            <span>Less</span><i className="level-0" /><i className="level-1" /><i className="level-2" /><i className="level-3" /><i className="level-4" /><span>More</span>
+          </div>
+        </div>
       </section>
 
       <section className="sessions-section" aria-labelledby="sessions-title">

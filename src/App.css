@@ -32,6 +32,20 @@
 .stat-card strong small { color: #a2a79b; font: 500 12px 'DM Sans', sans-serif; letter-spacing: 0; }
 .stat-hint { color: #777d72; font-size: 11px; }
 .workspace-grid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 14px; margin-top: 14px; }
+.year-calendar-panel { margin-top: 16px; }
+.calendar-year { min-width: 42px; color: #e7e9e2; font: 600 12px 'DM Mono', monospace; text-align: center; }
+.year-calendar-scroll { overflow-x: auto; padding: 8px 0 4px; }
+.year-calendar { width: max-content; display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 3px; }
+.year-activity-day { width: 11px; height: 11px; border-radius: 2px; }
+.calendar-empty { visibility: hidden; }
+.year-activity-day.level-0, .calendar-legend .level-0 { background: #252922; }
+.year-activity-day.level-1, .calendar-legend .level-1 { background: #49602d; }
+.year-activity-day.level-2, .calendar-legend .level-2 { background: #68863a; }
+.year-activity-day.level-3, .calendar-legend .level-3 { background: #91b548; }
+.year-activity-day.level-4, .calendar-legend .level-4 { background: #c7ef60; }
+.year-calendar-footer { margin-top: 10px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #282b25; color: #858a80; font-size: 10px; }
+.calendar-legend { display: flex; align-items: center; gap: 4px; }
+.calendar-legend i { width: 10px; height: 10px; border-radius: 2px; }
 .panel { border: 1px solid #2e312c; border-radius: 12px; background: #171916; }
 .activity-panel, .entry-panel { min-height: 318px; padding: 23px; }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; }
