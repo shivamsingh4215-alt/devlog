@@ -682,7 +682,10 @@ function App() {
             <label className="export-button import-button">Import JSON
               <input ref={importInput} type="file" accept="application/json,.json" aria-label="Import Devlog backup" onChange={(event) => void importBackup(event.target.files?.[0])} />
             </label>
-            <label className="search-wrap"><span aria-hidden="true">⌕</span><input ref={searchInput} aria-label="Search sessions" aria-keyshortcuts="Control+K Meta+K" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" /><kbd className="search-shortcut">Ctrl/⌘ K</kbd></label>
+            <div className="search-control">
+              <label className="search-wrap"><span aria-hidden="true">⌕</span><input ref={searchInput} aria-label="Search sessions" aria-keyshortcuts="Control+K Meta+K" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search sessions" />{!query && <kbd className="search-shortcut">Ctrl/⌘ K</kbd>}</label>
+              {query && <button className="clear-search" type="button" aria-label="Clear search" onClick={() => setQuery('')}>×</button>}
+            </div>
             <select aria-label="Filter by topic" className="filter-select" value={topicFilter} onChange={(event) => setTopicFilter(event.target.value as Topic | 'All')}>
               <option>All</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}
             </select>
