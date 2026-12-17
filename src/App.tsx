@@ -475,16 +475,24 @@ function App() {
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
-  function exportBackup() {
-    const blob = new Blob([serializeSessionBackup(sessions)], { type: 'application/json' })
+  function downloadBackup(entries: CodingSession[], filename: string) {
+    const blob = new Blob([serializeSessionBackup(entries)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `devlog-backup-${today}.json`
+    link.download = filename
     document.body.appendChild(link)
     link.click()
     link.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
+  function exportBackup() {
+    downloadBackup(sessions, `devlog-backup-${today}.json`)
+  }
+
+  function exportVisibleBackup() {
+    downloadBackup(visibleSessions, `devlog-visible-backup-${today}.json`)
   }
 
   return (
@@ -757,6 +765,7 @@ function App() {
           <div><p className="eyebrow">YOUR DEVELOPMENT LOG</p><h2 id="sessions-title">Recent sessions <span className="count-badge">{visibleSessions.length}</span></h2><p className="session-summary" role="status" aria-live="polite">Showing {visibleSummary.sessionCount} of {sessions.length} sessions · {formatFocusDuration(visibleSummary.totalMinutes)} total focus time</p></div>
           <div className="filters">
             <button className="export-button" type="button" onClick={exportBackup}>Export JSON</button>
+            <button className="export-button" type="button" onClick={exportVisibleBackup}>Export visible JSON</button>
             <button className="export-button" type="button" onClick={exportCsv}>Export CSV</button>
             <button className="export-button" type="button" onClick={exportVisibleCsv}>Export visible CSV</button>
             <button className="export-button" type="button" onClick={exportVisibleMarkdown}>Export report</button>
