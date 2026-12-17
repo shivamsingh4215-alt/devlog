@@ -209,6 +209,12 @@ export function filterSessions(
     })
 }
 
+export function isDurationRangeValid(minMinutes?: number, maxMinutes?: number): boolean {
+  if (minMinutes !== undefined && !Number.isFinite(minMinutes)) return false
+  if (maxMinutes !== undefined && !Number.isFinite(maxMinutes)) return false
+  return minMinutes === undefined || maxMinutes === undefined || minMinutes <= maxMinutes
+}
+
 export function formatFocusDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const remainingMinutes = minutes % 60

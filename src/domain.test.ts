@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   filterSessions,
+  isDurationRangeValid,
   getGoalProgress,
   getCurrentWeekMinutes,
   getCurrentWeekActiveDays,
@@ -148,6 +149,18 @@ describe('goal progress', () => {
     expect(getGoalProgress(0, 0)).toBeNull()
     expect(getGoalProgress(-5, 60)?.value).toBe(0)
     expect(getGoalProgress(Number.NaN, 60)?.value).toBe(0)
+  })
+})
+
+describe('duration filter validation', () => {
+  it('accepts empty, equal, and ordered bounds while rejecting conflicts', () => {
+    expect(isDurationRangeValid()).toBe(true)
+    expect(isDurationRangeValid(30)).toBe(true)
+    expect(isDurationRangeValid(30, 30)).toBe(true)
+    expect(isDurationRangeValid(15, 60)).toBe(true)
+    expect(isDurationRangeValid(60, 15)).toBe(false)
+    expect(isDurationRangeValid(Number.NaN, 60)).toBe(false)
+    expect(isDurationRangeValid(15, Number.POSITIVE_INFINITY)).toBe(false)
   })
 })
 

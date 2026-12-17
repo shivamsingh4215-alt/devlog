@@ -9,6 +9,7 @@ import {
   getDateRangePreset,
   isDateRangePresetActive,
   getSessionListSummary,
+  isDurationRangeValid,
   formatFocusDuration,
   getBackupImportMessage,
   getBackupImportPlan,
@@ -245,6 +246,10 @@ function App() {
     .filter((total) => total.sessions > 0),
   [sessions, chartStartDate, chartFinalDate])
   const canShowEarlierWeek = sessions.some((session) => session.date < chartStartDate)
+  const durationRangeValid = isDurationRangeValid(
+    minMinutes ? Number(minMinutes) : undefined,
+    maxMinutes ? Number(maxMinutes) : undefined,
+  )
   const visibleSessions = useMemo(
     () => filterSessions(sessions, query, topicFilter, fromDate, throughDate, sortOrder, minMinutes ? Number(minMinutes) : undefined, maxMinutes ? Number(maxMinutes) : undefined),
     [sessions, query, topicFilter, fromDate, throughDate, sortOrder, minMinutes, maxMinutes],
@@ -791,7 +796,8 @@ function App() {
             <label className="date-filter"><span>From</span><input aria-label="Filter sessions from date" type="date" value={fromDate} max={throughDate || undefined} onChange={(event) => setFromDate(event.target.value)} /></label>
             <label className="date-filter"><span>Through</span><input aria-label="Filter sessions through date" type="date" value={throughDate} min={fromDate || undefined} onChange={(event) => setThroughDate(event.target.value)} /></label>
             <label className="date-filter"><span>At least</span><input aria-label="Minimum session duration in minutes" type="number" min={1} max={maxMinutes || 1440} placeholder="min" value={minMinutes} onChange={(event) => setMinMinutes(event.target.value)} /><span>min</span></label>
-            <label className="date-filter"><span>At most</span><input aria-label="Maximum session duration in minutes" type="number" min={minMinutes || 1} max={1440} placeholder="max" value={maxMinutes} onChange={(event) => setMaxMinutes(event.target.value)} /><span>min</span></label>
+            <label className="date-filter"><span>At most</span><input aria-label="Maximum session duration in minutes" type="number" min={minMinutes || 1} max={1440} placeholder="max" value={maxMinutes} aria-invalid={!durationRangeValid} onChange={(event) => setMaxMinutes(event.target.value)} /><span>min</span></label>
+            {!durationRangeValid && <p className="filter-error" role="status" aria-live="polite">Minimum duration must be less than or equal to maximum.</p>}
             {hasActiveFilters && <button className="clear-filter" type="button" onClick={() => { setQuery(''); setTopicFilter('All'); setFromDate(''); setThroughDate(''); setMinMinutes(''); setMaxMinutes('') }}>Clear filters</button>}
           </div>
         </div>
