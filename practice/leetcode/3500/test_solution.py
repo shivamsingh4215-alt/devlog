@@ -1,6 +1,24 @@
 import unittest
+from itertools import product
 
 from solution import Solution
+
+
+def brute_minimum_cost(nums, cost, k):
+    """Try every partition and evaluate the problem statement directly."""
+    n = len(nums)
+    best = float("inf")
+    for cuts in range(1 << (n - 1)):
+        total = 0
+        start = 0
+        segment_number = 0
+        for end in range(1, n + 1):
+            if end == n or cuts & (1 << (end - 1)):
+                segment_number += 1
+                total += (sum(nums[:end]) + k * segment_number) * sum(cost[start:end])
+                start = end
+        best = min(best, total)
+    return best
 
 
 class MinimumCostTests(unittest.TestCase):
@@ -17,6 +35,18 @@ class MinimumCostTests(unittest.TestCase):
 
     def test_single_element(self):
         self.assertEqual(self.solution.minimumCost([3], [4], 1), 16)
+
+    def test_matches_brute_force_for_small_inputs(self):
+        for n in range(1, 5):
+            for values in product((1, 2), repeat=2 * n):
+                nums = values[:n]
+                cost = values[n:]
+                for k in (1, 3):
+                    with self.subTest(nums=nums, cost=cost, k=k):
+                        self.assertEqual(
+                            self.solution.minimumCost(list(nums), list(cost), k),
+                            brute_minimum_cost(nums, cost, k),
+                        )
 
 
 if __name__ == "__main__":
