@@ -24,8 +24,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Install dependencies
         run: npm ci
-      - name: Run all checks
+      - name: Run application checks
         run: npm run check
-
+      - name: Run LeetCode practice tests
+        run: python -m unittest discover -s practice/leetcode/3500
