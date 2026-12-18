@@ -6,7 +6,7 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 
 ## Features
 
-- Log a session with a short description, topic, minutes, date, repository, and learning note; repository names in owner/repo format link to GitHub. choose a common duration with one click and see title/note character counts.
+- Log a session with a short description, topic, minutes, date, repository, and learning note; repository names in owner/repo format link to GitHub. Choose a common duration with one click and see title/note character counts.
 - Edit a saved session without creating a duplicate entry, or copy one into a new draft for today.
 - Undo an accidental deletion with the Undo button or Ctrl/⌘+Z.
 - See total focus time and average session length, active days, current and longest practice streaks, a seven-day activity chart, and a year-at-a-glance calendar with month and weekday labels, session-count or focus-minute intensity, and clickable active days that filter the journal.
@@ -17,6 +17,10 @@ Devlog runs entirely in your browser. Session data is stored in local storage on
 - Preview a Devlog JSON backup up to 5 MB after validating every session; confirm before importing new IDs, while existing entries are kept.
 - Validate dates and durations, and ignore malformed saved records when loading.
 - Use a responsive dashboard on desktop and mobile with accessible status updates for changing session filters.
+
+## Coding practice
+
+Solutions are kept as dated, reviewable practice work with an explanation and tests. Today's entry is [3500 — Minimum Cost to Divide Array Into Subarrays](practice/leetcode/3500/README.md), implemented in [Python](practice/leetcode/3500/solution.py).
 
 ## Run locally
 
@@ -33,7 +37,7 @@ Vite prints a local URL to open in your browser. To check the project before sha
 npm run check
 ```
 
-`check` runs linting, the domain test suite, and a production build. You can run each step separately with `npm run lint`, `npm test`, or `npm run build`.
+`check` runs linting, the domain test suite, and a production build. You can run each step separately with `npm run lint`, `npm test`, or `npm run build`. GitHub Actions also runs the LeetCode practice tests.
 
 ## How the streak works
 
