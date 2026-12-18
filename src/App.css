@@ -231,3 +231,14 @@ button.year-activity-day:hover, button.year-activity-day:focus-visible { outline
   .delete-button { align-self: start; }
   .footer { gap: 10px; flex-wrap: wrap; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
